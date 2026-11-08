@@ -28,7 +28,7 @@ export function FeaturedProducts() {
           </div>
           <Link
             to="/shop"
-            className="group inline-flex items-center gap-2 self-start rounded-full border border-gold-400 px-6 py-3 text-sm font-semibold text-ink-900 transition hover:bg-gold-50 md:self-auto"
+            className="group relative z-10 inline-flex items-center gap-2 self-start rounded-full border border-gold-400 px-6 py-3 text-sm font-semibold text-ink-900 transition hover:bg-gold-50 md:self-auto"
           >
             View the full shop
             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
@@ -65,7 +65,7 @@ export function FeaturedProducts() {
           {!error && !loading && (
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
               {featured.map((product, index) => (
-                <Reveal key={product.id} delay={index * 80}>
+                <Reveal key={product.id} delay={index * 80} className="h-full">
                   <ProductCard product={product} onOpen={setSelectedProduct} />
                 </Reveal>
               ))}

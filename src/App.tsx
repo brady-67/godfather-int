@@ -1,17 +1,34 @@
-import { Route, Routes } from 'react-router-dom';
+import { lazy } from 'react';
+import { Link, Route, Routes } from 'react-router-dom';
 import { RequireAdmin } from '@/components/layout/RequireAdmin';
 import { RequireAuth } from '@/components/layout/RequireAuth';
 import { SiteLayout } from '@/components/layout/SiteLayout';
-import { AboutPage } from '@/pages/AboutPage';
-import { AdminPage } from '@/pages/AdminPage';
-import { AccountPage } from '@/pages/AccountPage';
-import { CheckoutPage } from '@/pages/CheckoutPage';
+const AboutPage = lazy(() => import('@/pages/AboutPage').then((m) => ({ default: m.AboutPage })));
+const AdminPage = lazy(() => import('@/pages/AdminPage').then((m) => ({ default: m.AdminPage })));
+const AccountPage = lazy(() => import('@/pages/AccountPage').then((m) => ({ default: m.AccountPage })));
+const CheckoutPage = lazy(() => import('@/pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })));
 import { HomePage } from '@/pages/HomePage';
-import { LoginPage } from '@/pages/LoginPage';
-import { RegisterPage } from '@/pages/RegisterPage';
-import { ServicesPage } from '@/pages/ServicesPage';
-import { ShopPage } from '@/pages/ShopPage';
-import { TrackOrderPage } from '@/pages/TrackOrderPage';
+const LoginPage = lazy(() => import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() => import('@/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const PrivacyPage = lazy(() => import('@/pages/LegalPages').then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import('@/pages/LegalPages').then((m) => ({ default: m.TermsPage })));
+const ReturnsPage = lazy(() => import('@/pages/LegalPages').then((m) => ({ default: m.ReturnsPage })));
+const ServicesPage = lazy(() => import('@/pages/ServicesPage').then((m) => ({ default: m.ServicesPage })));
+const ShopPage = lazy(() => import('@/pages/ShopPage').then((m) => ({ default: m.ShopPage })));
+const TrackOrderPage = lazy(() => import('@/pages/TrackOrderPage').then((m) => ({ default: m.TrackOrderPage })));
+
+function NotFoundPage() {
+  return (
+    <section className="mx-auto max-w-xl px-5 py-24 text-center">
+      <p className="eyebrow">404</p>
+      <h1 className="mt-4 text-4xl font-semibold">Page not found</h1>
+      <p className="mt-4 text-ink-600">The page you are looking for does not exist or has moved.</p>
+      <Link to="/" className="mt-8 inline-block rounded-full bg-ink-900 px-6 py-3 text-sm font-semibold text-white">
+        Back to home
+      </Link>
+    </section>
+  );
+}
 
 function App() {
   return (
@@ -23,6 +40,9 @@ function App() {
         <Route path="/track" element={<TrackOrderPage />} />
         <Route path="/track/:code" element={<TrackOrderPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/returns" element={<ReturnsPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route
@@ -49,6 +69,7 @@ function App() {
             </RequireAuth>
           }
         />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

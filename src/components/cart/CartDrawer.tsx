@@ -3,7 +3,7 @@ import { ArrowRight, ShoppingBag, Trash2 } from 'lucide-react';
 import { Dialog } from '@/components/ui/Dialog';
 import { QuantityStepper } from '@/components/ui/QuantityStepper';
 import { useCart } from '@/contexts/CartContext';
-import { formatPrice } from '@/lib/format';
+import { formatKes, formatPrice } from '@/lib/format';
 
 export function CartDrawer() {
   const { isOpen, closeCart, items, subtotalCents, itemCount, setQuantity, removeItem, catalogLoading, catalogError, reloadCatalog } =
@@ -58,7 +58,7 @@ export function CartDrawer() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-ink-900">{product.name}</p>
-                    <p className="text-xs text-ink-500">{formatPrice(product.price_cents)} each</p>
+                    <p className="text-xs text-ink-500">{formatPrice(product.price_cents)} / {formatKes(product.price_cents)} each</p>
                   </div>
                   <button
                     type="button"
@@ -88,7 +88,10 @@ export function CartDrawer() {
         <footer className="space-y-4 border-t border-ink-100 bg-gold-50/50 px-6 py-5">
           <div className="flex items-center justify-between">
             <span className="text-sm text-ink-600">Subtotal</span>
-            <span className="font-display text-2xl font-semibold text-ink-900">{formatPrice(subtotalCents)}</span>
+            <span className="text-right">
+              <span className="block font-display text-2xl font-semibold text-ink-900">{formatPrice(subtotalCents)}</span>
+              <span className="block text-xs font-semibold text-ink-500">approx. {formatKes(subtotalCents, 10)}</span>
+            </span>
           </div>
           <Link
             to="/checkout"

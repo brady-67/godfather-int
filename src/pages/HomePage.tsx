@@ -7,7 +7,10 @@ import { ServicesPreview } from '@/components/home/ServicesPreview';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 export function HomePage() {
-  usePageMeta({ description: 'Global sourcing, logistics, travel and immigration support, and a curated shop of quality goods, managed by one partner from Nairobi and Guangzhou.' });
+  usePageMeta({
+    description:
+      'Global sourcing, logistics, travel and immigration support, and quality goods. Nairobi Hub: Lotus Plaza, Westlands. HQ: Guangzhou, China.',
+  });
   return (
     <div>
       <HeroSection />

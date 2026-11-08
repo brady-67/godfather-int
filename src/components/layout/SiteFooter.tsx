@@ -1,9 +1,29 @@
 import { Link } from 'react-router-dom';
-import { Clock, Globe, MapPin } from 'lucide-react';
+import { Clock, Facebook, Globe, Instagram, MapPin } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { COMPANY } from '@/lib/company';
 
+function TikTokIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M19.6 6.7a5.2 5.2 0 0 1-3.2-1.1A5.2 5.2 0 0 1 14.9 2h-3.3v13.1a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.1a6 6 0 0 0-.8-.1 6 6 0 1 0 6 6V8.6a8.5 8.5 0 0 0 4.9 1.6V6.9c-.1 0-.1-.1-.2-.2Z" />
+    </svg>
+  );
+}
+
+const LEGAL_LINKS = [
+  { to: '/privacy', label: 'Privacy Policy' },
+  { to: '/terms', label: 'Terms' },
+  { to: '/returns', label: 'Returns Policy' },
+];
+
 export function SiteFooter() {
+  const socials = [
+    { href: COMPANY.socials.instagram, label: 'Instagram', icon: Instagram },
+    { href: COMPANY.socials.tiktok, label: 'TikTok', icon: TikTokIcon },
+    { href: COMPANY.socials.facebook, label: 'Facebook', icon: Facebook },
+  ].filter((social) => social.href);
+
   return (
     <footer className="relative overflow-hidden border-t border-gold-200 bg-gold-50/60">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 lg:grid-cols-4">
@@ -13,6 +33,24 @@ export function SiteFooter() {
             Global sourcing, logistics, travel and immigration support, and a curated shop of quality goods for
             clients on every continent.
           </p>
+          <p className="font-display text-base font-semibold text-gold-700">Trade the world with confidence.</p>
+          {socials.length > 0 && (
+            <ul className="flex items-center gap-3">
+              {socials.map(({ href, label, icon: Icon }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${COMPANY.name} on ${label}`}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-gold-300 bg-white text-ink-700 transition hover:bg-gold-400 hover:text-ink-900"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <div>
@@ -96,11 +134,20 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-gold-200">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-xs text-ink-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>
-            &copy; {COMPANY.foundedYear}&ndash;{new Date().getFullYear()} {COMPANY.name}. All rights reserved.
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-xs text-ink-500 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:pr-24">
+          <p className="leading-relaxed">
+            <span className="block">
+              &copy; {COMPANY.foundedYear}&ndash;{new Date().getFullYear()} {COMPANY.name}.
+            </span>
+            <span className="block">All rights reserved.</span>
           </p>
-          <p className="font-display text-sm font-semibold text-gold-700 sm:pr-20">Trade the world with confidence.</p>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">
+            {LEGAL_LINKS.map((link) => (
+              <Link key={link.to} to={link.to} className="font-medium text-ink-600 transition hover:text-gold-700">
+                {link.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </div>
     </footer>

@@ -7,7 +7,7 @@ import { TextField } from '@/components/ui/TextField';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { useCart } from '@/contexts/CartContext';
 import { COMPANY, whatsappLink } from '@/lib/company';
-import { formatPrice } from '@/lib/format';
+import { formatKes, formatPrice } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { PAYMENT_METHODS, type ShippingDetails } from '@/lib/types';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -308,6 +308,7 @@ export function CheckoutPage() {
                 <span>Total</span>
                 <span>{formatPrice(subtotalCents)}</span>
               </div>
+              <p className="text-right text-xs text-ink-500">approx. {formatKes(subtotalCents, 10)} (orders are charged in USD)</p>
             </div>
             {catalogLoading && <p className="text-xs text-ink-400">Refreshing live prices...</p>}
           </aside>

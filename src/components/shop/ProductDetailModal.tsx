@@ -3,7 +3,8 @@ import { Lock, ShoppingBag } from 'lucide-react';
 import { Dialog } from '@/components/ui/Dialog';
 import { QuantityStepper } from '@/components/ui/QuantityStepper';
 import { useCart } from '@/contexts/CartContext';
-import { formatPrice } from '@/lib/format';
+import { StockBadge } from '@/components/shop/StockBadge';
+import { formatKes, formatPrice } from '@/lib/format';
 import type { Product } from '@/lib/types';
 
 interface ProductDetailModalProps {
@@ -21,7 +22,6 @@ function ProductDetailContent({ product, onClose }: { product: Product; onClose:
   const [quantity, setQuantity] = useState(1);
   const maxQuantity = Math.max(1, Math.min(99, product.stock));
   const soldOut = product.stock <= 0;
-  const lowStock = product.stock > 0 && product.stock <= 5;
 
   const handleAdd = () => {
     addItem(product.id, quantity);
@@ -33,7 +33,7 @@ function ProductDetailContent({ product, onClose }: { product: Product; onClose:
     <Dialog open onClose={onClose} title={product.name}>
       <div className="grid flex-1 gap-0 overflow-y-auto md:grid-cols-2">
         <div className="relative bg-ink-50">
-          <img src={product.image_url} alt={product.name} className="h-full max-h-[420px] w-full object-cover md:max-h-none" />
+          <img src={product.image_url} alt={product.name} className="h-full max-h-[420px] w-full object-contain p-3 md:max-h-none" />
           {product.badge && (
             <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gold-800 shadow-sm">
               {product.badge}
@@ -44,16 +44,15 @@ function ProductDetailContent({ product, onClose }: { product: Product; onClose:
         <div className="flex flex-col gap-5 p-6 sm:p-8">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-700">{product.category}</p>
-            <p className="mt-3 font-display text-4xl font-semibold text-ink-900">{formatPrice(product.price_cents, 'USD', false)}</p>
+            <p className="mt-3 flex flex-wrap items-baseline gap-x-3 text-ink-900">
+              <span className="font-display text-4xl font-semibold">{formatPrice(product.price_cents, 'USD', false)}</span>
+              <span className="text-lg font-semibold text-ink-600">/ {formatKes(product.price_cents)}</span>
+            </p>
           </div>
 
           <p className="text-base leading-relaxed text-ink-600">{product.description}</p>
 
-          <div className="space-y-2 text-sm">
-            {soldOut && <p className="font-semibold text-crimson-600">Currently sold out</p>}
-            {lowStock && <p className="font-semibold text-amber-500">Only {product.stock} left in stock</p>}
-            {!soldOut && !lowStock && <p className="font-semibold text-emerald-700">In stock and ready to ship</p>}
-          </div>
+          <StockBadge product={product} />
 
           {!soldOut && (
             <div className="flex items-center justify-between gap-4 border-t border-ink-100 pt-5">

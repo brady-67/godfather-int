@@ -1,8 +1,42 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Reveal } from '@/components/ui/Reveal';
 import { GLOBAL_REGIONS } from '@/lib/services-data';
 
 const GlobeVisual = lazy(() => import('@/components/home/GlobeVisual').then((m) => ({ default: m.GlobeVisual })));
+
+function LazyGlobe() {
+  // Only download the heavy 3D globe once the section is close to the screen
+  const ref = useRef<HTMLDivElement>(null);
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShow(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className="flex w-full justify-center">
+      {show ? (
+        <Suspense fallback={<div className="aspect-square w-full max-w-md sm:max-w-lg" />}>
+          <GlobeVisual />
+        </Suspense>
+      ) : (
+        <div className="aspect-square w-full max-w-md sm:max-w-lg" />
+      )}
+    </div>
+  );
+}
 
 export function GlobalCoverage() {
   return (
@@ -20,9 +54,7 @@ export function GlobalCoverage() {
         </Reveal>
 
         <Reveal delay={100} className="mt-16 flex justify-center">
-          <Suspense fallback={<div className="aspect-square w-full max-w-md sm:max-w-lg" />}>
-            <GlobeVisual />
-          </Suspense>
+          <LazyGlobe />
         </Reveal>
 
         <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

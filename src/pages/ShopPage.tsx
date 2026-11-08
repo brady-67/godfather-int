@@ -199,7 +199,7 @@ export function ShopPage() {
           {!error && !loading && visibleProducts.length > 0 && (
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {visibleProducts.map((product, index) => (
-                <Reveal key={product.id} delay={Math.min(index, 5) * 60}>
+                <Reveal key={product.id} delay={Math.min(index, 5) * 60} className="h-full">
                   <ProductCard product={product} onOpen={setSelectedProduct} />
                 </Reveal>
               ))}

@@ -1,6 +1,8 @@
 import { ContactCta } from '@/components/home/ContactCta';
 import { LiquidWave } from '@/components/ui/LiquidWave';
 import { Reveal } from '@/components/ui/Reveal';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
+import { COMPANY, whatsappLink } from '@/lib/company';
 import { SERVICE_CATEGORIES } from '@/lib/services-data';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
@@ -48,11 +50,11 @@ export function ServicesPage() {
               </div>
             </Reveal>
 
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {category.services.map((service, serviceIndex) => {
                 const Icon = service.icon;
                 return (
-                  <Reveal key={service.title} delay={serviceIndex * 60}>
+                  <Reveal key={service.title} delay={serviceIndex * 60} className="h-full">
                     <article className="liquid-card group h-full rounded-3xl border border-gold-100 bg-white p-7 shadow-sm">
                       <div className="relative z-10 flex h-full flex-col gap-5">
                         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-50 text-gold-700 ring-1 ring-gold-200 transition group-hover:bg-gold-400 group-hover:text-ink-900">
@@ -62,6 +64,15 @@ export function ServicesPage() {
                           <h3 className="text-xl font-semibold text-ink-900">{service.title}</h3>
                           <p className="text-sm leading-relaxed text-ink-600">{service.description}</p>
                         </div>
+                        <a
+                          href={whatsappLink(`Hello ${COMPANY.name}, I'd like to enquire about: ${service.title}.`)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-gold-500 hover:text-ink-900"
+                        >
+                          <WhatsAppIcon className="h-4 w-4" />
+                          Enquire on WhatsApp
+                        </a>
                       </div>
                     </article>
                   </Reveal>

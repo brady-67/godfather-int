@@ -9,7 +9,7 @@ interface PageMeta {
   noindex?: boolean;
 }
 
-const HOME_TITLE = `${COMPANY.name} | Sourcing, Logistics, Travel & Shop`;
+const HOME_TITLE = 'Godfather International Trading LLC | Sourcing, Logistics, Travel & Shop - Nairobi & Guangzhou';
 
 function setMeta(selector: string, attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(selector);

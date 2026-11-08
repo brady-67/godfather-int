@@ -11,6 +11,12 @@ export const COMPANY = {
   foundedYear: 2025,
   whatsappHref: 'https://wa.me/8613570248083',
   headquarters: 'Guangzhou, China',
+  // Paste your real profile links here. An icon only shows in the footer once its link is filled in.
+  socials: {
+    instagram: '',
+    tiktok: '',
+    facebook: '',
+  },
   hours: {
     short: 'Mon \u2013 Sat, 9am \u2013 6pm EAT',
     long: 'Monday \u2013 Saturday, 9:00 am \u2013 6:00 pm EAT',

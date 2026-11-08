@@ -5,7 +5,8 @@ import { Reveal } from '@/components/ui/Reveal';
 import { COMPANY } from '@/lib/company';
 import { GLOBAL_REGIONS } from '@/lib/services-data';
 
-const HERO_PHOTO = '/images/hero.jpg';
+const HERO_PHOTO = '/images/hero-1000.webp';
+const HERO_SRCSET = '/images/hero-560.webp 560w, /images/hero-1000.webp 1000w';
 
 const STATS = [
   { icon: Globe2, value: `${GLOBAL_REGIONS.length}`, label: 'Regions Served' },
@@ -28,7 +29,7 @@ export function HeroSection() {
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold-500" />
               Trade, Sourcing &amp; Logistics
             </span>
-            <h1 className="mt-7 text-[2.6rem] font-semibold leading-[1.12] text-ink-900 min-[400px]:text-5xl sm:text-6xl xl:text-7xl">
+            <h1 className="mt-7 text-[2.3rem] font-semibold leading-[1.12] text-ink-900 min-[400px]:text-5xl sm:text-6xl xl:text-7xl">
               Trade That{' '}
               <span className="text-gold-shimmer py-[0.08em] [-webkit-box-decoration-break:clone] [box-decoration-break:clone]">
                 Reaches Every Continent
@@ -64,7 +65,7 @@ export function HeroSection() {
                 className="inline-flex max-w-full items-start gap-2 rounded-2xl border border-gold-300 bg-gold-50 px-4 py-2.5 text-left text-sm font-semibold leading-snug text-ink-900 transition hover:border-gold-500 hover:bg-gold-100 sm:items-center sm:rounded-full sm:py-2"
               >
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-700 sm:mt-0" />
-                <span className="min-w-0 break-words">Visit us: {COMPANY.hub.address}</span>
+                <span className="min-w-0">Visit us: {COMPANY.hub.address}</span>
               </a>
             </div>
           </Reveal>
@@ -74,7 +75,17 @@ export function HeroSection() {
           <div className="relative mx-auto w-full max-w-xl">
             <div className="gold-ring animate-spin-slow absolute -inset-4 rounded-[3rem] opacity-60 blur-[2px]" />
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-ink-900 shadow-gold sm:aspect-[5/4]">
-              <img src={HERO_PHOTO} alt="Aerial view of a container port at sunset" className="h-full w-full object-cover" />
+              <img
+                src={HERO_PHOTO}
+                srcSet={HERO_SRCSET}
+                sizes="(max-width: 640px) 92vw, 576px"
+                width={1000}
+                height={563}
+                fetchPriority="high"
+                decoding="async"
+                alt="Aerial view of a container port at sunset"
+                className="h-full w-full object-cover"
+              />
               <div className="absolute inset-0 bg-gradient-to-t from-ink-900/45 via-transparent to-transparent" />
             </div>
 
