@@ -48,10 +48,10 @@ export function SiteHeader() {
             alt=""
             width={377}
             height={256}
-            className="h-10 w-auto shrink-0 transition duration-500 group-hover:scale-105 sm:h-12"
+            className="h-9 w-auto shrink-0 transition duration-500 group-hover:scale-105 min-[360px]:h-10 sm:h-12"
           />
           <span className="flex min-w-0 flex-col leading-none">
-            <span className="font-display text-lg font-semibold uppercase tracking-[0.08em] text-ink-900 sm:text-2xl sm:tracking-[0.1em]">
+            <span className="font-display text-base font-semibold uppercase tracking-[0.06em] text-ink-900 min-[360px]:text-lg min-[360px]:tracking-[0.08em] sm:text-2xl sm:tracking-[0.1em]">
               Godfather
             </span>
             <span className="mt-1 whitespace-nowrap text-[7px] font-semibold uppercase tracking-[0.1em] text-gold-700 min-[380px]:text-[8px] min-[380px]:tracking-[0.14em] sm:text-[10px] sm:tracking-[0.2em]">

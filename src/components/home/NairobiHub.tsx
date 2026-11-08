@@ -1,4 +1,4 @@
-import { Building2, Globe2, MapPin, Navigation } from 'lucide-react';
+import { Building2, Clock, Globe2, MapPin, Navigation } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { Reveal } from '@/components/ui/Reveal';
 import { COMPANY } from '@/lib/company';
@@ -13,12 +13,12 @@ export function NairobiHub() {
       </div>
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-        <Reveal className="mx-auto max-w-3xl text-center">
+        <Reveal className="mx-auto w-full max-w-3xl text-center">
           <p className="eyebrow">Visit us in person</p>
           <h2 className="mt-5 text-4xl font-semibold leading-tight sm:text-5xl">
             Our <span className="text-gold-shimmer">Nairobi Hub</span> in Westlands
           </h2>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-600">
+          <p className="mx-auto mt-6 max-w-2xl break-words text-base leading-relaxed text-ink-600 sm:text-lg">
             Meet our team face-to-face at {hub.address}. Come in to discuss sourcing, shipping, travel and
             immigration support.
           </p>
@@ -34,7 +34,7 @@ export function NairobiHub() {
                   Physical location
                 </span>
 
-                <h3 className="mt-6 font-display text-4xl font-semibold leading-tight">{hub.building}</h3>
+                <h3 className="mt-6 font-display text-4xl font-semibold leading-tight text-white">{hub.building}</h3>
                 <p className="mt-2 text-xl text-gold-200">
                   {hub.area}, {hub.city}
                 </p>
@@ -45,6 +45,13 @@ export function NairobiHub() {
                     <span>
                       <span className="block font-semibold text-white">{hub.name}</span>
                       {hub.building}, {hub.area}, {hub.city}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <Clock className="mt-0.5 h-5 w-5 shrink-0 text-gold-300" />
+                    <span>
+                      <span className="block font-semibold text-white">Business hours</span>
+                      {COMPANY.hours.long}
                     </span>
                   </li>
                   <li className="flex items-start gap-3">
@@ -91,7 +98,8 @@ export function NairobiHub() {
               </div>
             </div>
 
-            <div className="relative min-h-[22rem] lg:col-span-7 lg:min-h-[32rem]">
+            <div className="p-3 sm:p-4 lg:col-span-7">
+              <div className="relative h-[28rem] overflow-hidden rounded-3xl border border-gold-200 bg-gold-50 sm:h-[32rem] lg:h-full lg:min-h-[34rem]">
               <iframe
                 title={`Map of ${hub.address}`}
                 src={hub.mapEmbedSrc}
@@ -100,12 +108,13 @@ export function NairobiHub() {
                 referrerPolicy="no-referrer-when-downgrade"
                 allowFullScreen
               />
-              <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-full bg-ink-900 px-4 py-2 text-xs font-semibold text-white shadow-soft sm:left-6 sm:top-6">
+              <div className="pointer-events-none absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full bg-ink-900 px-4 py-2 text-xs font-semibold text-white shadow-soft sm:left-4 sm:top-4">
                 <span className="relative flex h-2.5 w-2.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold-300" />
                   <span className="relative h-2.5 w-2.5 rounded-full bg-gold-400" />
                 </span>
                 {hub.name} &middot; {hub.building}, {hub.area}
+              </div>
               </div>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Globe, MapPin } from 'lucide-react';
+import { Clock, Globe, MapPin } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { COMPANY } from '@/lib/company';
 
@@ -61,6 +61,13 @@ export function SiteFooter() {
                   {COMPANY.hub.building}, {COMPANY.hub.area}, {COMPANY.hub.city}
                 </span>
               </a>
+            </li>
+            <li className="flex items-start gap-3">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold-700" />
+              <span>
+                <span className="block font-semibold text-ink-900">Business hours</span>
+                {COMPANY.hours.short}
+              </span>
             </li>
             <li className="flex items-start gap-3">
               <Globe className="mt-0.5 h-4 w-4 shrink-0 text-gold-700" />
