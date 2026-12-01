@@ -62,6 +62,7 @@ export function SiteFooter() {
               { to: '/shop', label: 'Shop' },
               { to: '/track', label: 'Track Order' },
               { to: '/about', label: 'About' },
+              { to: '/contact', label: 'Contact' },
             ].map((link) => (
               <li key={link.to}>
                 <Link to={link.to} className="text-ink-600 transition hover:text-gold-700">

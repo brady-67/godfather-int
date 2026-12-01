@@ -38,6 +38,13 @@ export function ContactCta() {
                   </span>
                 </a>
                 <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-2 rounded-full border border-gold-300/60 px-7 py-4 text-sm font-semibold text-white transition hover:border-gold-300 hover:bg-white/5"
+                >
+                  Send an enquiry
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
                   to="/services"
                   className="inline-flex items-center gap-2 rounded-full border border-gold-300/60 px-7 py-4 text-sm font-semibold text-white transition hover:border-gold-300 hover:bg-white/5"
                 >
