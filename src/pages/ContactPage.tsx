@@ -6,7 +6,7 @@ import { COMPANY } from '@/lib/company';
 import { SERVICE_CATEGORIES } from '@/lib/services-data';
 
 const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
-const SUPPORT_EMAIL = 'support.godfatherint@gmail.com';
+const SUPPORT_EMAIL = 'support.godfatherinternational@gmail.com';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
