@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { to: '/shop', label: 'Shop', end: false },
   { to: '/track', label: 'Track Order', end: false },
   { to: '/about', label: 'About', end: false },
+  { to: '/contact', label: 'Contact', end: false },
 ];
 
 export function SiteHeader() {
