@@ -47,9 +47,9 @@ export function SiteHeader() {
           <img
             src="/images/logo.webp"
             alt=""
-            width={377}
-            height={256}
-            className="h-9 w-auto shrink-0 transition duration-500 group-hover:scale-105 min-[360px]:h-10 sm:h-12"
+            width={512}
+            height={512}
+            className="h-10 w-10 shrink-0 rounded-full transition duration-500 group-hover:scale-105 sm:h-14 sm:w-14"
           />
           <span className="flex min-w-0 flex-col leading-none">
             <span className="font-display text-base font-semibold uppercase tracking-[0.06em] text-ink-900 min-[360px]:text-lg min-[360px]:tracking-[0.08em] sm:text-2xl sm:tracking-[0.1em]">

@@ -28,7 +28,7 @@ export function SiteFooter() {
     <footer className="relative overflow-hidden border-t border-gold-200 bg-gold-50/60">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-5">
-          <img src="/images/logo.webp" alt={COMPANY.name} width={377} height={256} loading="lazy" className="h-16 w-auto" />
+          <img src="/images/logo.webp" alt={COMPANY.name} width={512} height={512} loading="lazy" className="h-24 w-24 rounded-full" />
           <p className="max-w-xs text-sm leading-relaxed text-ink-600">
             Global sourcing, logistics, travel and immigration support, and a curated shop of quality goods for
             clients on every continent.

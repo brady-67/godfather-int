@@ -89,8 +89,8 @@ export function HeroSection() {
               <div className="absolute inset-0 bg-gradient-to-t from-ink-900/45 via-transparent to-transparent" />
             </div>
 
-            <div className="absolute -bottom-8 -left-4 flex h-32 w-32 items-center justify-center rounded-full bg-white p-4 shadow-gold animate-float sm:-left-8">
-              <img src="/images/logo.webp" alt={`${COMPANY.name} logo`} width={377} height={256} className="h-full w-full object-contain" />
+            <div className="absolute -bottom-8 -left-4 flex h-32 w-32 items-center justify-center rounded-full bg-white p-1 shadow-gold animate-float sm:-left-8">
+              <img src="/images/logo.webp" alt={`${COMPANY.name} logo`} width={512} height={512} className="h-full w-full rounded-full object-contain" />
             </div>
 
             <div className="absolute left-4 right-4 top-5 rounded-2xl border border-gold-200 bg-white/95 px-5 py-4 shadow-gold backdrop-blur sm:left-auto sm:-right-6 sm:top-8">
