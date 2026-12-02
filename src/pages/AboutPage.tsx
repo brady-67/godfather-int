@@ -1,4 +1,4 @@
-import { Globe2, ShieldCheck, Handshake } from 'lucide-react';
+import { BadgeDollarSign, Factory, Globe2, Handshake, MapPinned, Package, ShieldCheck } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { ContactCta } from '@/components/home/ContactCta';
 import { LiquidWave } from '@/components/ui/LiquidWave';
@@ -21,6 +21,29 @@ const PILLARS = [
     icon: ShieldCheck,
     title: 'Trusted process',
     text: 'Clear terms, careful quality checks and secure payments at every stage of your engagement.',
+  },
+];
+
+const REASONS = [
+  {
+    icon: Factory,
+    title: 'Direct supplier access',
+    text: 'We work directly with suppliers and sourcing networks, so you buy closer to the source.',
+  },
+  {
+    icon: BadgeDollarSign,
+    title: 'Competitive prices',
+    text: 'Our direct supplier relationships help us get you quality goods at competitive prices.',
+  },
+  {
+    icon: Package,
+    title: 'Small orders welcome',
+    text: 'Import a few items as an individual or scale up as a business. You never have to buy a full container.',
+  },
+  {
+    icon: MapPinned,
+    title: 'Sourcing partners worldwide',
+    text: 'We source from China and work with partners in the United Kingdom, the United States and Dubai.',
   },
 ];
 
@@ -63,6 +86,34 @@ export function AboutPage() {
               </Reveal>
             );
           })}
+        </div>
+
+        <div className="mt-24">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <p className="eyebrow">Why Choose Us</p>
+            <h2 className="mt-5 text-4xl font-semibold leading-tight sm:text-5xl">Why Godfather International</h2>
+            <p className="mt-4 text-lg leading-relaxed text-ink-600">
+              Whether you are importing for yourself or for a growing business, here is what sets us apart.
+            </p>
+          </Reveal>
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {REASONS.map((reason, index) => {
+              const Icon = reason.icon;
+              return (
+                <Reveal key={reason.title} delay={index * 90} className="h-full">
+                  <div className="liquid-card h-full rounded-3xl border border-gold-100 bg-white p-7 shadow-sm">
+                    <div className="relative z-10 space-y-4">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-50 text-gold-700 ring-1 ring-gold-200">
+                        <Icon className="h-6 w-6" />
+                      </span>
+                      <h3 className="text-xl font-semibold text-ink-900">{reason.title}</h3>
+                      <p className="text-sm leading-relaxed text-ink-600">{reason.text}</p>
+                    </div>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
         </div>
 
         <Reveal className="mt-20 flex flex-col items-center gap-6 rounded-[2.5rem] border border-gold-200 bg-gold-50/60 p-10 text-center sm:p-14">
