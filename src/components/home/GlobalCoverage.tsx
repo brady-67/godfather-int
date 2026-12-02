@@ -56,25 +56,6 @@ export function GlobalCoverage() {
         <Reveal delay={100} className="mt-16 flex justify-center">
           <LazyGlobe />
         </Reveal>
-
-        <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {GLOBAL_REGIONS.map((region, index) => {
-            const Icon = region.icon;
-            return (
-              <Reveal key={region.name} delay={index * 60}>
-                <div className="liquid-card h-full rounded-3xl border border-gold-100 bg-white p-6 shadow-sm">
-                  <div className="relative z-10 flex h-full flex-col gap-4">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-50 text-gold-700 ring-1 ring-gold-200">
-                      <Icon className="h-6 w-6" />
-                    </span>
-                    <h3 className="text-2xl font-semibold text-ink-900">{region.name}</h3>
-                    <p className="text-sm leading-relaxed text-ink-600">{region.note}</p>
-                  </div>
-                </div>
-              </Reveal>
-            );
-          })}
-        </div>
       </div>
 
       <div className="mt-20 overflow-hidden border-y border-gold-200 bg-white py-5">
