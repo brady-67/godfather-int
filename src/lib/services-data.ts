@@ -2,14 +2,17 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Banknote,
   BadgeCheck,
+  Boxes,
   Briefcase,
   Building2,
   Car,
   ClipboardCheck,
   Compass,
   FileText,
+  HandCoins,
   Hotel,
   Landmark,
+  Luggage,
   Mountain,
   Package,
   Plane,
@@ -30,6 +33,8 @@ export interface ServiceItem {
   title: string;
   description: string;
   icon: LucideIcon;
+  /** Optional extra points shown in the dropdown, e.g. ['Documents checked', 'Appointment booking'] */
+  details?: string[];
 }
 
 export interface ServiceCategory {
@@ -46,7 +51,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     id: 'travel-immigration',
     eyebrow: 'Travel & Immigration',
     title: 'Seamless Travel & Immigration Support',
-    summary: 'Visas, work permits, appointments, hotels, airport transfers and air tickets.',
+    summary: 'Visas, work permits, hotels, flights, airport transfers and travel packages.',
     intro:
       'Navigate visa requirements, secure accommodations, and arrange seamless travel logistics with our comprehensive immigration and travel support services.',
     services: [
@@ -85,30 +90,45 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         description: 'Competitive airfare booking with flexible scheduling and travel support.',
         icon: Plane,
       },
+      {
+        title: 'Travel & Business Packages',
+        description: 'Ready-made travel and business packages that bring flights, hotels and support together in one plan.',
+        icon: Luggage,
+      },
     ],
   },
   {
     id: 'supply-chain',
     eyebrow: 'Supply Chain & Logistics',
     title: 'Streamlined International Operations',
-    summary: 'Sourcing, cargo, shipping, import and export, inspection and procurement.',
+    summary: 'Sourcing, express and regular cargo, consolidation, delivery and imports of any size.',
     intro:
       'Optimize your supply chain from sourcing to delivery with our end-to-end logistics solutions, quality assurance, and international shipping expertise.',
     services: [
       {
         title: 'Sourcing',
-        description: 'Identify, vet, and shortlist reliable suppliers aligned with your objectives.',
+        description: 'Find, vet and buy from reliable suppliers in China and other international markets.',
         icon: Search,
       },
       {
-        title: 'Cargo',
-        description: 'End-to-end cargo handling and coordination for seamless international shipments.',
+        title: 'Express & Regular Cargo',
+        description: 'Choose express or regular cargo shipping, coordinated from supplier to delivery.',
         icon: Package,
       },
       {
         title: 'Shipping',
         description: 'Comprehensive freight solutions with transparent terms and reliable networks.',
         icon: Ship,
+      },
+      {
+        title: 'Consolidation & Delivery',
+        description: 'Goods from different suppliers combined into one shipment and delivered to you.',
+        icon: Boxes,
+      },
+      {
+        title: 'Small & Bulk Imports',
+        description: 'Import small quantities as an individual or large orders as a business. No full container required.',
+        icon: Package,
       },
       {
         title: 'Import & Export',
@@ -136,7 +156,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     id: 'business-financial',
     eyebrow: 'Business & Financial Services',
     title: 'Strategic Business Solutions',
-    summary: 'Consulting, contracts and international money transfers.',
+    summary: 'Consulting, contracts, supplier payments and international money transfers.',
     intro:
       'Establish secure business foundations with expert consulting, legal contract support, and transparent international payment solutions.',
     services: [
@@ -149,6 +169,11 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         title: 'Contracts',
         description: 'Legal clarity on business agreements ensuring protection and enforceability.',
         icon: Scale,
+      },
+      {
+        title: 'Supplier Payments',
+        description: 'We pay your suppliers on your behalf, so your orders move forward without payment delays.',
+        icon: HandCoins,
       },
       {
         title: 'Money Transfers',
