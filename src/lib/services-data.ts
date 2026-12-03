@@ -58,6 +58,11 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       {
         title: 'Visa Services',
         description: 'Expert visa application support with complete documentation and guidance.',
+        details: [
+          'China visa processing fee: KSh 30,000 for new applicants, KSh 20,000 for returning applicants',
+          'Embassy fees are separate and paid to the embassy',
+          'The embassy makes the final decision. We do not issue visas or guarantee approval',
+        ],
         icon: FileText,
       },
       {
@@ -108,12 +113,31 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       {
         title: 'Sourcing',
         description: 'Find, vet and buy from reliable suppliers in China and other international markets.',
+        details: [
+          'About USD 100 per day. Three days costs USD 300',
+          'The fee depends on the scope and length of the work',
+          'You receive evidence of the work done and details of the suppliers we found',
+        ],
         icon: Search,
       },
       {
-        title: 'Express & Regular Cargo',
-        description: 'Choose express or regular cargo shipping, coordinated from supplier to delivery.',
-        icon: Package,
+        title: 'Express Delivery',
+        description: 'Fast delivery for goods you have bought yourself. You buy, we transport.',
+        icon: Plane,
+        details: [
+          'Usually about one week, depending on the shipment',
+          'Works for goods you purchased independently',
+          'Timelines are estimates and can change with customs and other circumstances',
+        ],
+      },
+      {
+        title: 'Sea Freight',
+        description: 'Standard cargo by sea, coordinated from supplier to delivery.',
+        icon: Ship,
+        details: [
+          'Usually 30 to 45 days, and up to 60 days in some cases',
+          'Timelines are estimates and can change with customs and other circumstances',
+        ],
       },
       {
         title: 'Shipping',
