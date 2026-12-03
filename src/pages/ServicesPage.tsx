@@ -77,7 +77,7 @@ export function ServicesPage() {
       </section>
 
       {/* How it works */}
-      <section className="bg-ink-50" id="how-it-works">
+      <section className="bg-ink-100" id="how-it-works">
         <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
           <Reveal>
             <ProcessSteps />

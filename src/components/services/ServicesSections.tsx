@@ -144,7 +144,7 @@ export function RateCard() {
           Fixed fees where we have them, a quote for everything else. You see the price before you pay.
         </p>
 
-        <aside className="mt-8 rounded-2xl border border-gold-200 bg-gold-50 p-6">
+        <aside className="mt-8 rounded-2xl border border-gold-300 bg-white p-6">
           <h3 className="text-xl font-semibold">About the visa fee</h3>
           <ul className="mt-4 space-y-3 text-sm leading-relaxed text-ink-700">
             <li className="flex gap-2.5">

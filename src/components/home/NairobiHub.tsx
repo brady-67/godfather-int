@@ -7,7 +7,7 @@ export function NairobiHub() {
   const { hub } = COMPANY;
 
   return (
-    <section id="nairobi-hub" className="relative scroll-mt-24 overflow-hidden bg-white py-24">
+    <section id="nairobi-hub" className="relative scroll-mt-24 overflow-hidden bg-ink-50 py-24">
       <div className="pointer-events-none absolute inset-0">
         <div className="liquid-blob -right-32 top-10 h-[28rem] w-[28rem] bg-gold-100" />
       </div>

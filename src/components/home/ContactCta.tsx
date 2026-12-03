@@ -7,7 +7,7 @@ import { COMPANY } from '@/lib/company';
 
 export function ContactCta() {
   return (
-    <section className="relative overflow-hidden bg-white py-24">
+    <section className="relative overflow-hidden bg-ink-50 py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <Reveal>
           <div className="relative overflow-hidden rounded-[2.5rem] bg-ink-900 px-8 py-16 text-center shadow-soft sm:px-16">

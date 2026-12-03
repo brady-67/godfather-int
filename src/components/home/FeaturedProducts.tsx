@@ -16,7 +16,7 @@ export function FeaturedProducts() {
     .slice(0, 4);
 
   return (
-    <section className="relative bg-white py-24">
+    <section className="relative bg-ink-50 py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">

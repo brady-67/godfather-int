@@ -22,7 +22,7 @@ export function SiteLayout() {
   }, [location.pathname, location.hash]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-ink-50">
       <SiteHeader />
       <main className="flex-1 pt-20">
         <Suspense fallback={<PageLoader />}>

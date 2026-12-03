@@ -16,7 +16,7 @@ const STATS = [
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden bg-white">
+    <section className="relative overflow-hidden bg-ink-50">
       <div className="pointer-events-none absolute inset-0">
         <div className="liquid-blob -left-32 top-24 h-[30rem] w-[30rem] bg-gold-100" />
         <div className="liquid-blob -right-24 top-0 h-[26rem] w-[26rem] bg-gold-200/60" style={{ animationDelay: '-5s' }} />

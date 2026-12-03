@@ -25,15 +25,15 @@ export function SiteFooter() {
   ].filter((social) => social.href);
 
   return (
-    <footer className="relative overflow-hidden border-t border-gold-200 bg-gold-50/60">
+    <footer className="relative overflow-hidden border-t border-gold-400/30 bg-ink-900 text-ink-200">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-5">
           <img src="/images/logo.webp" alt={COMPANY.name} width={512} height={512} loading="lazy" className="h-24 w-24 rounded-full" />
-          <p className="max-w-xs text-sm leading-relaxed text-ink-600">
+          <p className="max-w-xs text-sm leading-relaxed text-ink-200">
             Global sourcing, logistics, travel and immigration support, and a curated shop of quality goods for
             clients on every continent.
           </p>
-          <p className="font-display text-base font-semibold text-gold-700">Trade the world with confidence.</p>
+          <p className="font-display text-base font-semibold text-gold-300">Trade the world with confidence.</p>
           {socials.length > 0 && (
             <ul className="flex items-center gap-3">
               {socials.map(({ href, label, icon: Icon }) => (
@@ -43,7 +43,7 @@ export function SiteFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${COMPANY.name} on ${label}`}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-gold-300 bg-white text-ink-700 transition hover:bg-gold-400 hover:text-ink-900"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/5 text-ink-100 transition hover:bg-gold-400 hover:text-ink-900"
                   >
                     <Icon className="h-4 w-4" />
                   </a>
@@ -54,7 +54,7 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h3 className="mb-5 text-lg font-semibold">Explore</h3>
+          <h3 className="mb-5 text-lg font-semibold text-white">Explore</h3>
           <ul className="space-y-3 text-sm">
             {[
               { to: '/', label: 'Home' },
@@ -65,7 +65,7 @@ export function SiteFooter() {
               { to: '/contact', label: 'Contact' },
             ].map((link) => (
               <li key={link.to}>
-                <Link to={link.to} className="text-ink-600 transition hover:text-gold-700">
+                <Link to={link.to} className="text-ink-200 transition hover:text-gold-300">
                   {link.label}
                 </Link>
               </li>
@@ -74,14 +74,14 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h3 className="mb-5 text-lg font-semibold">Contact</h3>
-          <ul className="space-y-4 text-sm text-ink-600">
+          <h3 className="mb-5 text-lg font-semibold text-white">Contact</h3>
+          <ul className="space-y-4 text-sm text-ink-200">
             <li>
               <a
                 href={COMPANY.whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 font-semibold text-ink-900 hover:text-gold-700"
+                className="flex items-center gap-3 font-semibold text-white hover:text-gold-300"
               >
                 <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
                 Chat with us on WhatsApp
@@ -92,26 +92,26 @@ export function SiteFooter() {
                 href={COMPANY.hub.mapsHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-start gap-3 transition hover:text-gold-700"
+                className="flex items-start gap-3 transition hover:text-gold-300"
               >
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-700" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" />
                 <span>
-                  <span className="block font-semibold text-ink-900">{COMPANY.hub.name}</span>
+                  <span className="block font-semibold text-white">{COMPANY.hub.name}</span>
                   {COMPANY.hub.building}, {COMPANY.hub.area}, {COMPANY.hub.city}
                 </span>
               </a>
             </li>
             <li className="flex items-start gap-3">
-              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold-700" />
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" />
               <span>
-                <span className="block font-semibold text-ink-900">Business hours</span>
+                <span className="block font-semibold text-white">Business hours</span>
                 {COMPANY.hours.short}
               </span>
             </li>
             <li className="flex items-start gap-3">
-              <Globe className="mt-0.5 h-4 w-4 shrink-0 text-gold-700" />
+              <Globe className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" />
               <span>
-                <span className="block font-semibold text-ink-900">Headquarters</span>
+                <span className="block font-semibold text-white">Headquarters</span>
                 {COMPANY.headquarters}
               </span>
             </li>
@@ -119,13 +119,13 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <h3 className="mb-5 text-lg font-semibold">Payments</h3>
-          <p className="mb-4 text-sm text-ink-600">We accept the payment methods our international clients prefer.</p>
+          <h3 className="mb-5 text-lg font-semibold text-white">Payments</h3>
+          <p className="mb-4 text-sm text-ink-200">We accept the payment methods our international clients prefer.</p>
           <div className="flex flex-wrap gap-2">
             {['WeChat Pay', 'Alipay', 'PayPal', 'Visa', 'Mastercard', 'Amex'].map((label) => (
               <span
                 key={label}
-                className="rounded-full border border-gold-300 bg-white px-3 py-1.5 text-xs font-medium text-ink-700"
+                className="rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-medium text-ink-100"
               >
                 {label}
               </span>
@@ -134,8 +134,8 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-gold-200">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-xs text-ink-500 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:pr-24">
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-xs text-ink-300 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:pr-24">
           <p className="leading-relaxed">
             <span className="block">
               &copy; {COMPANY.foundedYear}&ndash;{new Date().getFullYear()} {COMPANY.name}.
@@ -144,7 +144,7 @@ export function SiteFooter() {
           </p>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">
             {LEGAL_LINKS.map((link) => (
-              <Link key={link.to} to={link.to} className="font-medium text-ink-600 transition hover:text-gold-700">
+              <Link key={link.to} to={link.to} className="font-medium text-ink-200 transition hover:text-gold-300">
                 {link.label}
               </Link>
             ))}

@@ -8,7 +8,7 @@
   }
 
   body {
-    @apply bg-white font-sans text-ink-600 antialiased;
+    @apply bg-ink-50 font-sans text-ink-600 antialiased;
   }
 
   h1,
@@ -26,7 +26,7 @@
 
   ::selection {
     background: #e6c25b;
-    color: #151412;
+    color: #0f2540;
   }
 }
 
@@ -164,7 +164,7 @@
   }
 
   .skeleton {
-    background: linear-gradient(90deg, #f7f6f3 0%, #eceae4 50%, #f7f6f3 100%);
+    background: linear-gradient(90deg, #eef2f7 0%, #e1e7f0 50%, #eef2f7 100%);
     background-size: 200% 100%;
     animation: shimmer 1.6s ease-in-out infinite;
   }

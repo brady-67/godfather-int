@@ -40,7 +40,7 @@ function LazyGlobe() {
 
 export function GlobalCoverage() {
   return (
-    <section className="relative overflow-hidden bg-gold-50/50 py-24">
+    <section className="relative overflow-hidden bg-ink-100/70 py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="mx-auto max-w-3xl text-center">
           <p className="eyebrow">Global Coverage</p>
