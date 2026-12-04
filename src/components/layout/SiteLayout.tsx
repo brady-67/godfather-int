@@ -4,6 +4,7 @@ import { CartDrawer } from '@/components/cart/CartDrawer';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { PageLoader } from '@/components/ui/PageLoader';
+import { TawkChat } from '@/components/layout/TawkChat';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
 
 export function SiteLayout() {
@@ -32,6 +33,7 @@ export function SiteLayout() {
       <SiteFooter />
       <CartDrawer />
       <WhatsAppButton />
+      <TawkChat />
     </div>
   );
 }
