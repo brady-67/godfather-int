@@ -4,8 +4,8 @@ import { AlertTriangle, Check, PackageSearch, Search } from 'lucide-react';
 import { LiquidWave } from '@/components/ui/LiquidWave';
 import { Reveal } from '@/components/ui/Reveal';
 import { supabase } from '@/lib/supabase';
-import { formatDateTime, formatPrice } from '@/lib/format';
-import { getPaymentLabel, getStatusIndex, ORDER_STATUS_STEPS, type TrackedOrder } from '@/lib/types';
+import { formatDate, formatDateTime } from '@/lib/format';
+import { getStageLabel, getStagesFor, getStatusIndex, GOODS_STAGES, SERVICE_STAGES, type TrackedOrder } from '@/lib/types';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 type LookupState =
@@ -59,7 +59,9 @@ export function TrackOrderPage() {
     void runLookup(code);
   };
 
-  const currentIndex = lookup.kind === 'found' ? getStatusIndex(lookup.order.status) : -1;
+  const stages = lookup.kind === 'found' ? getStagesFor(lookup.order.service_type) : GOODS_STAGES;
+  const isService = stages === SERVICE_STAGES;
+  const currentIndex = lookup.kind === 'found' ? getStatusIndex(lookup.order.status, stages) : -1;
 
   return (
     <div>
@@ -72,7 +74,7 @@ export function TrackOrderPage() {
               Follow your <span className="text-gold-shimmer">shipment</span>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink-600">
-              Enter the tracking code from your order confirmation to see where your goods are.
+              Enter the tracking code from your order confirmation to see where your order is.
             </p>
           </Reveal>
 
@@ -127,17 +129,13 @@ export function TrackOrderPage() {
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-700">Tracking code</p>
                   <p className="mt-1 font-display text-3xl font-semibold text-ink-900">{lookup.order.tracking_code}</p>
+                  {lookup.order.title && <p className="mt-2 text-ink-600">{lookup.order.title}</p>}
                 </div>
-                <div className="text-left sm:text-right">
-                  <p className="text-sm text-ink-500">Placed {formatDateTime(lookup.order.created_at)}</p>
-                  <p className="mt-1 font-semibold text-ink-900">
-                    {formatPrice(lookup.order.total_cents, lookup.order.currency)}
-                  </p>
-                </div>
+                <p className="text-left text-sm text-ink-500 sm:text-right">Placed {formatDateTime(lookup.order.created_at)}</p>
               </div>
 
               <ol className="space-y-6">
-                {ORDER_STATUS_STEPS.map((step, index) => {
+                {stages.map((step, index) => {
                   const done = index <= currentIndex;
                   const current = index === currentIndex;
                   return (
@@ -160,30 +158,50 @@ export function TrackOrderPage() {
 
               <div className="grid gap-4 rounded-2xl bg-gold-50/60 p-5 sm:grid-cols-2">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">Destination</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">
+                    {isService ? 'Expected completion' : 'Expected arrival'}
+                  </p>
                   <p className="mt-1 text-ink-900">
-                    {[lookup.order.city, lookup.order.country].filter(Boolean).join(', ') || 'Not provided'}
+                    {lookup.order.expected_date ? formatDate(`${lookup.order.expected_date}T12:00:00`) : 'To be confirmed'}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">Payment</p>
-                  <p className="mt-1 text-ink-900">
-                    {getPaymentLabel(lookup.order.payment_method)}, {lookup.order.payment_status.replace(/_/g, ' ')}
-                  </p>
-                </div>
+                {(lookup.order.city || lookup.order.country) && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">Destination</p>
+                    <p className="mt-1 text-ink-900">{[lookup.order.city, lookup.order.country].filter(Boolean).join(', ')}</p>
+                  </div>
+                )}
               </div>
 
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">Items</p>
-                <ul className="mt-3 divide-y divide-ink-100">
-                  {lookup.order.items.map((item, index) => (
-                    <li key={`${item.name}-${index}`} className="flex justify-between py-3 text-ink-700">
-                      <span>{item.name}</span>
-                      <span className="text-ink-500">x{item.quantity}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              {lookup.order.items.length > 0 && (
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">Items</p>
+                  <ul className="mt-3 divide-y divide-ink-100">
+                    {lookup.order.items.map((item, index) => (
+                      <li key={`${item.name}-${index}`} className="flex justify-between py-3 text-ink-700">
+                        <span>{item.name}</span>
+                        <span className="text-ink-500">x{item.quantity}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {(lookup.order.events ?? []).length > 0 && (
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">Updates</p>
+                  <ol className="mt-4 space-y-5 border-l border-ink-200 pl-5">
+                    {[...(lookup.order.events ?? [])].reverse().map((item, index) => (
+                      <li key={`${item.created_at}-${index}`} className="relative">
+                        <span className="absolute -left-[1.6rem] top-1.5 h-2.5 w-2.5 rounded-full bg-gold-400" />
+                        <p className="font-semibold text-ink-900">{getStageLabel(lookup.order.service_type, item.status)}</p>
+                        {item.note && <p className="text-sm text-ink-600">{item.note}</p>}
+                        <p className="text-xs text-ink-400">{formatDateTime(item.created_at)}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
             </div>
           </Reveal>
         )}

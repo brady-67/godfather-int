@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { Dialog } from '@/components/ui/Dialog';
 import { PageLoader } from '@/components/ui/PageLoader';
+import { OrdersPanel } from '@/components/admin/OrdersPanel';
 import { ProductFormDialog } from '@/components/admin/ProductFormDialog';
 import { deleteProduct, updateProduct } from '@/lib/admin-products';
 import { fetchProducts } from '@/lib/catalog';
@@ -47,8 +48,7 @@ function StockInput({ product, onSaved, onError }: { product: Product; onSaved: 
   );
 }
 
-export function AdminPage() {
-  usePageMeta({ title: 'Admin', description: 'Shop administration.', noindex: true });
+function ProductsPanel() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -112,12 +112,11 @@ export function AdminPage() {
   };
 
   return (
-    <section className="bg-gradient-to-b from-gold-50 via-white to-white px-5 pb-24 pt-32 sm:px-8">
-      <div className="mx-auto max-w-7xl">
+    <>
+      <div>
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="eyebrow">Admin</p>
-            <h1 className="mt-4 text-4xl font-semibold text-ink-900 sm:text-5xl">Manage products</h1>
+            <h2 className="text-4xl font-semibold text-ink-900 sm:text-5xl">Manage products</h2>
             <p className="mt-3 text-ink-500">Changes go live in the shop immediately.</p>
           </div>
           <button
@@ -311,6 +310,36 @@ export function AdminPage() {
           </div>
         </div>
       </Dialog>
+    </>
+  );
+}
+
+export function AdminPage() {
+  usePageMeta({ title: 'Admin', description: 'Manage orders and products.' });
+  const [tab, setTab] = useState<'orders' | 'products'>('orders');
+
+  return (
+    <section className="bg-ink-50 px-5 pb-24 pt-32 sm:px-8">
+      <div className="mx-auto max-w-7xl">
+        <p className="eyebrow">Admin</p>
+        <div role="tablist" aria-label="Admin sections" className="mt-4 inline-flex rounded-full border border-ink-200 bg-white p-1">
+          {(['orders', 'products'] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              aria-selected={tab === item}
+              onClick={() => setTab(item)}
+              className={`rounded-full px-6 py-2 text-sm font-semibold capitalize transition ${
+                tab === item ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900'
+              }`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        <div className="mt-10">{tab === 'orders' ? <OrdersPanel /> : <ProductsPanel />}</div>
+      </div>
     </section>
   );
 }
