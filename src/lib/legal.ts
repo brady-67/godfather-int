@@ -13,7 +13,7 @@ export interface LegalDoc {
   sections: LegalSection[];
 }
 
-const CONTACT = `Questions? Message us on WhatsApp or visit us at ${COMPANY.hub.building}, ${COMPANY.hub.area}, ${COMPANY.hub.city}.`;
+const CONTACT = `Questions? Email ${COMPANY.email}, message us on WhatsApp or visit us at ${COMPANY.hub.building}, ${COMPANY.hub.area}, ${COMPANY.hub.city}.`;
 
 export const PRIVACY: LegalDoc = {
   path: '/privacy',

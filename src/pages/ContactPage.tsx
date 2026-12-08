@@ -6,7 +6,6 @@ import { COMPANY } from '@/lib/company';
 import { SERVICE_CATEGORIES } from '@/lib/services-data';
 
 const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
-const SUPPORT_EMAIL = 'support.godfatherinternational@gmail.com';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
@@ -31,7 +30,7 @@ export function ContactPage() {
 
     if (!ACCESS_KEY) {
       setStatus('error');
-      setError(`The form is not set up yet. Please email ${SUPPORT_EMAIL} or message us on WhatsApp.`);
+      setError(`The form is not set up yet. Please email ${COMPANY.email} or message us on WhatsApp.`);
       return;
     }
 
@@ -59,7 +58,7 @@ export function ContactPage() {
       form.reset();
     } catch {
       setStatus('error');
-      setError(`Something went wrong sending your message. Please try again, or email ${SUPPORT_EMAIL}.`);
+      setError(`Something went wrong sending your message. Please try again, or email ${COMPANY.email}.`);
     }
   };
 
@@ -142,13 +141,13 @@ export function ContactPage() {
 
         <aside className="space-y-4 text-sm">
           <a
-            href={`mailto:${SUPPORT_EMAIL}`}
+            href={`mailto:${COMPANY.email}`}
             className="flex items-start gap-3 rounded-2xl border border-ink-100 bg-white p-5 transition hover:border-gold-300"
           >
             <Mail className="mt-0.5 h-5 w-5 shrink-0 text-gold-700" />
             <span>
               <span className="block font-semibold text-ink-900">Email</span>
-              <span className="text-ink-600">{SUPPORT_EMAIL}</span>
+              <span className="text-ink-600">{COMPANY.email}</span>
             </span>
           </a>
           <a

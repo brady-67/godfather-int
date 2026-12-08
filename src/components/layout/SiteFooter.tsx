@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Clock, Facebook, Globe, Instagram, MapPin } from 'lucide-react';
+import { Clock, Facebook, Globe, Instagram, Mail, MapPin } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { COMPANY } from '@/lib/company';
 
@@ -85,6 +85,12 @@ export function SiteFooter() {
               >
                 <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
                 Chat with us on WhatsApp
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${COMPANY.email}`} className="flex items-center gap-3 transition hover:text-gold-300">
+                <Mail className="h-4 w-4 shrink-0 text-gold-300" />
+                {COMPANY.email}
               </a>
             </li>
             <li>
