@@ -9,6 +9,7 @@ import { COMPANY } from '@/lib/company';
 const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
   { to: '/services', label: 'Services', end: false },
+  { to: '/estimator', label: 'Get Quote', end: false },
   { to: '/shop', label: 'Shop', end: false },
   { to: '/track', label: 'Track Order', end: false },
   { to: '/about', label: 'About', end: false },
