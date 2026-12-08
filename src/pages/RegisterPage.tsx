@@ -41,7 +41,7 @@ export function RegisterPage() {
   };
 
   return (
-    <section className="relative flex min-h-[calc(100vh-5rem)] items-center overflow-hidden bg-gradient-to-b from-gold-50 via-white to-white px-5 py-20 sm:px-8">
+    <section className="relative flex min-h-[calc(100vh-5rem)] items-center overflow-hidden bg-ink-50 px-5 py-20 sm:px-8">
       <div className="liquid-blob -right-24 top-10 h-96 w-96 bg-gold-300/40" />
       <div className="relative mx-auto w-full max-w-md">
         <div className="rounded-[2rem] border border-gold-100 bg-white p-8 shadow-gold sm:p-10">

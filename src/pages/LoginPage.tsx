@@ -33,7 +33,7 @@ export function LoginPage() {
   };
 
   return (
-    <section className="relative flex min-h-[calc(100vh-5rem)] items-center overflow-hidden bg-gradient-to-b from-gold-50 via-white to-white px-5 py-20 sm:px-8">
+    <section className="relative flex min-h-[calc(100vh-5rem)] items-center overflow-hidden bg-ink-50 px-5 py-20 sm:px-8">
       <div className="liquid-blob -left-24 top-10 h-96 w-96 bg-gold-200/60" />
       <div className="relative mx-auto w-full max-w-md">
         <div className="rounded-[2rem] border border-gold-100 bg-white p-8 shadow-gold sm:p-10">
@@ -60,6 +60,11 @@ export function LoginPage() {
               autoComplete="current-password"
               required
             />
+            <div className="-mt-2 text-right">
+              <Link to="/forgot-password" className="text-sm font-semibold text-gold-700 hover:text-gold-600">
+                Forgot your password?
+              </Link>
+            </div>
 
             {error && (
               <p role="alert" className="rounded-2xl border border-crimson-50 bg-crimson-50 px-4 py-3 text-sm text-crimson-700">
