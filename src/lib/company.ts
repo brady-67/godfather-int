@@ -9,7 +9,7 @@ const HUB_TARGET = HUB_PIN || HUB_QUERY;
 export const COMPANY = {
   name: 'Godfather International Trading LLC',
   foundedYear: 2025,
-  whatsappHref: 'https://wa.me/8613570248083',
+  whatsappHref: 'https://wa.me/254700206558',
   // Public support address. Enquiry-form emails go to the address your Web3Forms key was created for.
   email: 'support@godfatherint.com',
   headquarters: 'Guangzhou, China',
