@@ -7,6 +7,7 @@ interface SignUpInput {
   name: string;
   email: string;
   password: string;
+  marketingOptIn?: boolean;
 }
 
 interface AuthContextValue {
@@ -53,11 +54,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       user: session?.user ?? null,
       loading,
-      signUp: async ({ name, email, password }) => {
+      signUp: async ({ name, email, password, marketingOptIn }) => {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { full_name: name } },
+          options: { data: { full_name: name, marketing_opt_in: marketingOptIn === true } },
         });
         if (error) throw new Error(toFriendlyAuthError(error));
         return { hasSession: data.session !== null };

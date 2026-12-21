@@ -17,6 +17,7 @@ export function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +31,7 @@ export function RegisterPage() {
     setError(null);
     try {
       const trimmedEmail = email.trim();
-      const { hasSession } = await signUp({ name: name.trim(), email: trimmedEmail, password });
+      const { hasSession } = await signUp({ name: name.trim(), email: trimmedEmail, password, marketingOptIn });
       if (!hasSession) await signIn(trimmedEmail, password);
       navigate(next, { replace: true });
     } catch (caught) {
@@ -70,6 +71,16 @@ export function RegisterPage() {
               hint={`At least ${MIN_PASSWORD_LENGTH} characters`}
               required
             />
+
+            <label className="flex items-start gap-3 text-sm text-ink-600">
+              <input
+                type="checkbox"
+                checked={marketingOptIn}
+                onChange={(e) => setMarketingOptIn(e.target.checked)}
+                className="mt-1 h-4 w-4 rounded border-ink-300"
+              />
+              <span>Send me offers and updates by email. You can unsubscribe any time.</span>
+            </label>
 
             {error && (
               <p role="alert" className="rounded-2xl border border-crimson-50 bg-crimson-50 px-4 py-3 text-sm text-crimson-700">
