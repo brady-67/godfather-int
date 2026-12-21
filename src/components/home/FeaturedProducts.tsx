@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, AlertTriangle } from 'lucide-react';
-import { ModelCard } from '@/components/shop/ModelCard';
+import { ProductCard } from '@/components/shop/ProductCard';
 import { ProductDetailModal } from '@/components/shop/ProductDetailModal';
 import { Reveal } from '@/components/ui/Reveal';
 import { useProducts } from '@/hooks/useProducts';
-import { compareSeries, groupByModel, type ModelGroup } from '@/lib/models';
+import type { Product } from '@/lib/types';
 
 export function FeaturedProducts() {
   const { products, loading, error, reload } = useProducts();
-  const [selectedProduct, setSelectedProduct] = useState<ModelGroup | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-  const featured = groupByModel(products)
-    .sort((a, b) => Number(Boolean(b.badge)) - Number(Boolean(a.badge)) || compareSeries(b.series, a.series))
+  const featured = [...products]
+    .sort((a, b) => Number(Boolean(b.badge)) - Number(Boolean(a.badge)))
     .slice(0, 4);
 
   if (!loading && !error && featured.length === 0) return null;
@@ -23,9 +23,9 @@ export function FeaturedProducts() {
         <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="eyebrow">From the Shop</p>
-            <h2 className="mt-5 text-4xl font-semibold leading-tight sm:text-5xl">Electronics chosen for quality</h2>
+            <h2 className="mt-5 text-4xl font-semibold leading-tight sm:text-5xl">Goods chosen for quality</h2>
             <p className="mt-4 text-lg text-ink-600">
-              A glimpse of our range: the latest phones and electronics, with prices in Kenyan shillings.
+              A glimpse of our curated range: electronics, tea and ceramics, fabrics, tools and more.
             </p>
           </div>
           <Link
@@ -66,9 +66,9 @@ export function FeaturedProducts() {
 
           {!error && !loading && (
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-              {featured.map((group, index) => (
-                <Reveal key={group.key} delay={index * 80} className="h-full">
-                  <ModelCard group={group} onOpen={setSelectedProduct} />
+              {featured.map((product, index) => (
+                <Reveal key={product.id} delay={index * 80} className="h-full">
+                  <ProductCard product={product} onOpen={setSelectedProduct} />
                 </Reveal>
               ))}
             </div>
@@ -76,7 +76,7 @@ export function FeaturedProducts() {
         </div>
       </div>
 
-      <ProductDetailModal group={selectedProduct} onClose={() => setSelectedProduct(null)} />
+      <ProductDetailModal product={selectedProduct} onClose={() => setSelectedProduct(null)} />
     </section>
   );
 }
