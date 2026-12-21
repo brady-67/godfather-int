@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
   });
   const { data: isAdmin } = await caller.rpc('is_admin');
   if (isAdmin !== true) return json({ error: 'Admins only' }, 403);
-  const { data: userData } = await caller.auth.getUser();
+  const { data: userData } = await caller.auth.getUser(authHeader.replace(/^Bearer\s+/i, ''));
 
   const body = await req.json().catch(() => null);
   const message = String(body?.message ?? '').trim();

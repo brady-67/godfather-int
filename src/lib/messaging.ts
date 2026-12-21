@@ -31,5 +31,6 @@ export function describeResult(result: SendResult): string {
   if (result.email) parts.push(`Email: ${result.email.sent} sent${result.email.failed ? `, ${result.email.failed} failed` : ''}`);
   if (result.sms) parts.push(`SMS: ${result.sms.sent} sent${result.sms.failed ? `, ${result.sms.failed} failed` : ''}`);
   const errors = [result.email?.error, result.sms?.error].filter(Boolean);
+  if (parts.length === 0) return 'The server returned no result. Make sure Email or SMS is ticked.';
   return parts.join(' | ') + (errors.length ? ` (${errors.join('; ')})` : '');
 }

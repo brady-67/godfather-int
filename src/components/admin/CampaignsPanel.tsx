@@ -70,7 +70,8 @@ export function CampaignsPanel() {
       <TextField id="cp-test" label="Your phone for the SMS test" value={testPhone} onChange={setTestPhone} type="tel" hint="e.g. 0712345678" />
 
       {error && <p role="alert" className="rounded-2xl bg-crimson-50 px-4 py-3 text-sm text-crimson-700">{error}</p>}
-      {status && <p className="text-sm font-medium text-emerald-700">{status}</p>}
+      {busy && <p className="text-sm font-medium text-ink-700">Sending...</p>}
+      {status && <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">Result: {status}</p>}
 
       <div className="flex flex-wrap gap-3">
         <button
