@@ -34,7 +34,7 @@ function sortProducts(products: Product[], sort: SortKey): Product[] {
 }
 
 export function ShopPage() {
-  usePageMeta({ title: 'Shop', description: 'Browse iPhones by series, with prices in Kenyan shillings, sourced through our global supplier network and shipped worldwide.' });
+  usePageMeta({ title: 'Shop', description: 'Quality electronics, tea and ceramics, textiles, home and kitchen goods, tools and beauty products, sourced through our global supplier network and shipped worldwide.' });
   const { products, loading, error, reload } = useProducts();
   const [category, setCategory] = useState<CategoryFilter>('All');
   const [query, setQuery] = useState('');
@@ -52,15 +52,6 @@ export function ShopPage() {
     });
     return sortProducts(filtered, sort);
   }, [products, category, query, sort]);
-
-  const groups = useMemo(
-    () =>
-      PRODUCT_CATEGORIES.map((cat) => ({
-        category: cat,
-        items: visibleProducts.filter((product) => product.category === cat),
-      })).filter((group) => group.items.length > 0),
-    [visibleProducts],
-  );
 
   const categoryPills: CategoryFilter[] = ['All', ...PRODUCT_CATEGORIES];
 
@@ -213,21 +204,11 @@ export function ShopPage() {
           )}
 
           {!error && !loading && visibleProducts.length > 0 && (
-            <div className="space-y-12">
-              {groups.map((group) => (
-                <section key={group.category} aria-label={group.category}>
-                  {category === 'All' && (
-                    <h2 className="mb-5 flex items-baseline gap-3 border-b border-ink-100 pb-3 text-2xl font-semibold text-ink-900">
-                      {group.category}
-                      <span className="text-sm font-medium text-ink-400">{group.items.length}</span>
-                    </h2>
-                  )}
-                  <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                    {group.items.map((product) => (
-                      <ProductCard key={product.id} product={product} onOpen={setSelectedProduct} />
-                    ))}
-                  </div>
-                </section>
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleProducts.map((product, index) => (
+                <Reveal key={product.id} delay={Math.min(index, 5) * 60} className="h-full">
+                  <ProductCard product={product} onOpen={setSelectedProduct} />
+                </Reveal>
               ))}
             </div>
           )}

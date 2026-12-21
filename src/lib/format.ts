@@ -8,14 +8,9 @@ export function formatPrice(cents: number, currency = 'USD', showCode = true): s
 }
 
 /** KES amount for a USD price in cents, rounded to the nearest `step` shillings. e.g. "KES 12,400" */
-export function formatKes(cents: number, step = 10): string {
+export function formatKes(cents: number, step = 50): string {
   const kes = Math.round(((cents / 100) * USD_TO_KES) / step) * step;
   return `KES ${kes.toLocaleString('en-US')}`;
-}
-
-/** Shilling-only display, e.g. "KSh 19,920". Prices are stored in USD cents and converted at USD_TO_KES. */
-export function formatKsh(cents: number, step = 10): string {
-  return formatKes(cents, step).replace('KES', 'KSh');
 }
 
 /** "$96.00 / KES 12,400" */

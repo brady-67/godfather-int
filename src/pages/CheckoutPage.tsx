@@ -7,7 +7,7 @@ import { TextField } from '@/components/ui/TextField';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { useCart } from '@/contexts/CartContext';
 import { COMPANY, whatsappLink } from '@/lib/company';
-import { formatKsh } from '@/lib/format';
+import { formatKes, formatPrice } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { PAYMENT_METHODS, type ShippingDetails } from '@/lib/types';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -89,7 +89,7 @@ export function CheckoutPage() {
 
     const lines = items.map(
       (item, index) =>
-        `${index + 1}. ${item.product.name} x ${item.quantity} - ${formatKsh(item.lineTotalCents)}`,
+        `${index + 1}. ${item.product.name} x ${item.quantity} - ${formatPrice(item.lineTotalCents)}`,
     );
     const address = [details.address_line, details.city, details.postal_code, details.country]
       .filter(Boolean)
@@ -101,7 +101,7 @@ export function CheckoutPage() {
       `*Order ${data.tracking_code}*`,
       ...lines,
       '',
-      `*Total:* ${formatKsh(data.total_cents)}`,
+      `*Total:* ${formatPrice(data.total_cents)}`,
       '',
       '*Delivery details*',
       `Name: ${details.name}`,
@@ -132,7 +132,7 @@ export function CheckoutPage() {
           <h1 className="font-display text-4xl font-semibold text-ink-900">Your order is saved</h1>
           <p className="text-ink-600">
             Send it to us on WhatsApp so we can confirm availability and share payment details. Total{' '}
-            <span className="font-semibold text-ink-900">{formatKsh(placed.totalCents)}</span>.
+            <span className="font-semibold text-ink-900">{formatPrice(placed.totalCents)}</span>.
           </p>
         </div>
         <div className="w-full rounded-2xl border border-gold-200 bg-gold-50 px-6 py-5">
@@ -261,7 +261,7 @@ export function CheckoutPage() {
                 className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#25D366] px-8 py-4 text-base font-semibold text-white shadow-lg transition hover:brightness-95 disabled:opacity-60"
               >
                 {submitting ? <Loader2 className="h-6 w-6 animate-spin" /> : <WhatsAppIcon className="h-6 w-6" />}
-                {submitting ? 'Saving your order...' : `Place order and send on WhatsApp - ${formatKsh(subtotalCents)}`}
+                {submitting ? 'Saving your order...' : `Place order and send on WhatsApp - ${formatPrice(subtotalCents)}`}
               </button>
               <p className="text-center text-xs text-ink-400">
                 We save your order and give you a tracking code, then open WhatsApp with the details ready to send.
@@ -278,7 +278,7 @@ export function CheckoutPage() {
                   <div className="flex flex-1 flex-col gap-2">
                     <div className="flex items-start justify-between gap-3">
                       <p className="text-sm font-semibold text-ink-900">{item.product.name}</p>
-                      <p className="text-sm font-semibold text-ink-900">{formatKsh(item.lineTotalCents)}</p>
+                      <p className="text-sm font-semibold text-ink-900">{formatPrice(item.lineTotalCents)}</p>
                     </div>
                     <div className="flex items-center justify-between">
                       <QuantityStepper
@@ -306,8 +306,9 @@ export function CheckoutPage() {
               </div>
               <div className="flex justify-between font-display text-2xl font-semibold text-ink-900">
                 <span>Total</span>
-                <span>{formatKsh(subtotalCents)}</span>
+                <span>{formatPrice(subtotalCents)}</span>
               </div>
+              <p className="text-right text-xs text-ink-500">approx. {formatKes(subtotalCents, 10)} (orders are charged in USD)</p>
             </div>
             {catalogLoading && <p className="text-xs text-ink-400">Refreshing live prices...</p>}
           </aside>
