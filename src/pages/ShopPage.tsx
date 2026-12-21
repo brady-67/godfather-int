@@ -179,7 +179,14 @@ export function ShopPage() {
             </div>
           )}
 
-          {!error && !loading && visibleProducts.length === 0 && (
+          {!error && !loading && products.length === 0 && (
+            <div className="mx-auto max-w-md py-16 text-center">
+              <p className="font-display text-3xl font-semibold text-ink-900">New products coming soon</p>
+              <p className="mt-3 text-ink-500">We are restocking the shop. Please check back shortly.</p>
+            </div>
+          )}
+
+          {!error && !loading && products.length > 0 && visibleProducts.length === 0 && (
             <div className="mx-auto max-w-md py-16 text-center">
               <p className="font-display text-3xl font-semibold text-ink-900">No products match your search</p>
               <p className="mt-3 text-ink-500">Try a different keyword or choose another category.</p>

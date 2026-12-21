@@ -15,6 +15,8 @@ export function FeaturedProducts() {
     .sort((a, b) => Number(Boolean(b.badge)) - Number(Boolean(a.badge)))
     .slice(0, 4);
 
+  if (!loading && !error && featured.length === 0) return null;
+
   return (
     <section className="relative bg-ink-50 py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
