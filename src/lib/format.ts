@@ -8,7 +8,7 @@ export function formatPrice(cents: number, currency = 'USD', showCode = true): s
 }
 
 /** KES amount for a USD price in cents, rounded to the nearest `step` shillings. e.g. "KES 12,400" */
-export function formatKes(cents: number, step = 50): string {
+export function formatKes(cents: number, step = 10): string {
   const kes = Math.round(((cents / 100) * USD_TO_KES) / step) * step;
   return `KES ${kes.toLocaleString('en-US')}`;
 }
