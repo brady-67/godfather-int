@@ -6,6 +6,7 @@ import { TextField } from '@/components/ui/TextField';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { fetchOrderEvents, updateOrder, type AdminOrder, type AdminOrderEvent } from '@/lib/admin-orders';
 import { COMPANY } from '@/lib/company';
+import { describeResult, sendMessage } from '@/lib/messaging';
 import { formatDateTime, formatPrice } from '@/lib/format';
 import { getOrderTypeLabel, getPaymentLabel, getStageLabel, getStagesFor, PAYMENT_STATUSES } from '@/lib/types';
 
@@ -27,6 +28,8 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
+  const [notifying, setNotifying] = useState(false);
+  const [sentInfo, setSentInfo] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -38,12 +41,14 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
     };
   }, [order.id]);
 
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault();
+  const saveOrder = async (notify: boolean) => {
     setSaving(true);
+    setNotifying(notify);
     setError('');
     setSaved(false);
+    setSentInfo('');
     try {
+      const noteText = note.trim();
       await updateOrder(order.id, {
         status,
         note,
@@ -56,11 +61,26 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
       setSaved(true);
       setEvents(await fetchOrderEvents(order.id));
       onChanged();
+      if (notify) {
+        const firstName = order.recipient_name.split(' ')[0];
+        const text = `Hello ${firstName}, update on your order ${order.tracking_code}: ${getStageLabel(order.service_type, status)}.${noteText ? ` ${noteText}` : ''}`;
+        try {
+          setSentInfo(describeResult(await sendMessage({ mode: 'order', order_id: order.id, message: text, channels: ['email', 'sms'] })));
+        } catch (err) {
+          setError(err instanceof Error ? `Saved, but the message was not sent: ${err.message}` : 'Saved, but the message was not sent.');
+        }
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save the update.');
     } finally {
       setSaving(false);
+      setNotifying(false);
     }
+  };
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    void saveOrder(false);
   };
 
   const link = trackingLink(order.tracking_code);
@@ -183,7 +203,18 @@ export function OrderDetailDialog({ order, onClose, onChanged }: OrderDetailDial
             )}
             {saved && !error && <p className="text-sm font-medium text-emerald-700">Saved. The customer can now see the update.</p>}
 
-            <div className="flex justify-end">
+            {sentInfo && <p className="text-sm font-medium text-emerald-700">Message sent. {sentInfo}</p>}
+
+            <div className="flex flex-wrap justify-end gap-3">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void saveOrder(true)}
+                className="inline-flex items-center gap-2 rounded-full bg-gold-400 px-6 py-2.5 text-sm font-semibold text-ink-900 transition hover:bg-gold-300 disabled:opacity-60"
+              >
+                {saving && notifying && <Loader2 className="h-4 w-4 animate-spin" />}
+                Save &amp; notify (email + SMS)
+              </button>
               <button
                 type="submit"
                 disabled={saving}

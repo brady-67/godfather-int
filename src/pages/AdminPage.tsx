@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { Dialog } from '@/components/ui/Dialog';
 import { PageLoader } from '@/components/ui/PageLoader';
+import { CampaignsPanel } from '@/components/admin/CampaignsPanel';
 import { OrdersPanel } from '@/components/admin/OrdersPanel';
 import { ProductFormDialog } from '@/components/admin/ProductFormDialog';
 import { deleteProduct, updateProduct } from '@/lib/admin-products';
@@ -316,14 +317,14 @@ function ProductsPanel() {
 
 export function AdminPage() {
   usePageMeta({ title: 'Admin', description: 'Manage orders and products.' });
-  const [tab, setTab] = useState<'orders' | 'products'>('orders');
+  const [tab, setTab] = useState<'orders' | 'products' | 'campaigns'>('orders');
 
   return (
     <section className="bg-ink-50 px-5 pb-24 pt-32 sm:px-8">
       <div className="mx-auto max-w-7xl">
         <p className="eyebrow">Admin</p>
         <div role="tablist" aria-label="Admin sections" className="mt-4 inline-flex rounded-full border border-ink-200 bg-white p-1">
-          {(['orders', 'products'] as const).map((item) => (
+          {(['orders', 'products', 'campaigns'] as const).map((item) => (
             <button
               key={item}
               type="button"
@@ -338,7 +339,7 @@ export function AdminPage() {
             </button>
           ))}
         </div>
-        <div className="mt-10">{tab === 'orders' ? <OrdersPanel /> : <ProductsPanel />}</div>
+        <div className="mt-10">{tab === 'orders' ? <OrdersPanel /> : tab === 'products' ? <ProductsPanel /> : <CampaignsPanel />}</div>
       </div>
     </section>
   );
