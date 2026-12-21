@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Facebook, Globe, Instagram, Mail, MapPin } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { COMPANY } from '@/lib/company';
+import { SubscribeForm } from '@/components/layout/SubscribeForm';
 
 function TikTokIcon({ className = '' }: { className?: string }) {
   return (
@@ -137,6 +138,16 @@ export function SiteFooter() {
               </span>
             ))}
           </div>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="mx-auto grid max-w-7xl gap-6 px-5 py-10 sm:px-8 lg:grid-cols-[1fr_2fr] lg:items-center">
+          <div>
+            <h3 className="text-lg font-semibold text-white">Stay in the loop</h3>
+            <p className="mt-1 text-sm text-ink-200">New products, shipping offers and updates, straight to you.</p>
+          </div>
+          <SubscribeForm />
         </div>
       </div>
 

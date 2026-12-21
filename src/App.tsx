@@ -19,6 +19,7 @@ const ReturnsPage = lazy(() => import('@/pages/LegalPages').then((m) => ({ defau
 const PriceEstimatorPage = lazy(() => import('@/pages/PriceEstimatorPage').then((m) => ({ default: m.PriceEstimatorPage })));
 const ServicesPage = lazy(() => import('@/pages/ServicesPage').then((m) => ({ default: m.ServicesPage })));
 const ShopPage = lazy(() => import('@/pages/ShopPage').then((m) => ({ default: m.ShopPage })));
+const UnsubscribePage = lazy(() => import('@/pages/UnsubscribePage').then((m) => ({ default: m.UnsubscribePage })));
 const TrackOrderPage = lazy(() => import('@/pages/TrackOrderPage').then((m) => ({ default: m.TrackOrderPage })));
 
 function NotFoundPage() {
@@ -44,6 +45,7 @@ function App() {
         <Route path="/shop" element={<ShopPage />} />
         <Route path="/track" element={<TrackOrderPage />} />
         <Route path="/track/:code" element={<TrackOrderPage />} />
+        <Route path="/unsubscribe/:token" element={<UnsubscribePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
