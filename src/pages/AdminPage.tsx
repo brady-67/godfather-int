@@ -7,7 +7,7 @@ import { OrdersPanel } from '@/components/admin/OrdersPanel';
 import { ProductFormDialog } from '@/components/admin/ProductFormDialog';
 import { deleteProduct, updateProduct } from '@/lib/admin-products';
 import { fetchProducts } from '@/lib/catalog';
-import { formatPrice } from '@/lib/format';
+import { formatKsh } from '@/lib/format';
 import { PRODUCT_CATEGORIES, type Product } from '@/lib/types';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
@@ -232,7 +232,7 @@ function ProductsPanel() {
                         </div>
                       </td>
                       <td className="px-5 py-4 text-ink-600">{item.category}</td>
-                      <td className="px-5 py-4 font-semibold text-ink-900">{formatPrice(item.price_cents)}</td>
+                      <td className="px-5 py-4 font-semibold text-ink-900">{formatKsh(item.price_cents)}</td>
                       <td className="px-5 py-4">
                         <StockInput
                           product={item}

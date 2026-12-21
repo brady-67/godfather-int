@@ -4,7 +4,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { QuantityStepper } from '@/components/ui/QuantityStepper';
 import { useCart } from '@/contexts/CartContext';
 import { StockBadge } from '@/components/shop/StockBadge';
-import { formatKes, formatPrice } from '@/lib/format';
+import { formatKsh } from '@/lib/format';
 import type { Product } from '@/lib/types';
 
 interface ProductDetailModalProps {
@@ -44,10 +44,7 @@ function ProductDetailContent({ product, onClose }: { product: Product; onClose:
         <div className="flex flex-col gap-5 p-6 sm:p-8">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-700">{product.category}</p>
-            <p className="mt-3 flex flex-wrap items-baseline gap-x-3 text-ink-900">
-              <span className="font-display text-4xl font-semibold">{formatPrice(product.price_cents, 'USD', false)}</span>
-              <span className="text-lg font-semibold text-ink-600">/ {formatKes(product.price_cents)}</span>
-            </p>
+            <p className="mt-3 font-display text-4xl font-semibold text-ink-900">{formatKsh(product.price_cents)}</p>
           </div>
 
           <p className="text-base leading-relaxed text-ink-600">{product.description}</p>

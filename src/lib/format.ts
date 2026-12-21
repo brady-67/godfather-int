@@ -13,6 +13,11 @@ export function formatKes(cents: number, step = 10): string {
   return `KES ${kes.toLocaleString('en-US')}`;
 }
 
+/** Shilling-only display, e.g. "KSh 19,920". Prices are stored in USD cents and converted at USD_TO_KES. */
+export function formatKsh(cents: number, step = 10): string {
+  return formatKes(cents, step).replace('KES', 'KSh');
+}
+
 /** "$96.00 / KES 12,400" */
 export function formatPriceDual(cents: number): string {
   return `${formatPrice(cents, 'USD', false)} / ${formatKes(cents)}`;

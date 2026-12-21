@@ -3,6 +3,7 @@ import { ImagePlus, Loader2 } from 'lucide-react';
 import { Dialog } from '@/components/ui/Dialog';
 import { TextField } from '@/components/ui/TextField';
 import { createProduct, slugify, updateProduct, uploadProductImage, type ProductInput } from '@/lib/admin-products';
+import { USD_TO_KES } from '@/lib/format';
 import { PRODUCT_CATEGORIES, type Product, type ProductCategory } from '@/lib/types';
 
 interface ProductFormDialogProps {
@@ -21,7 +22,7 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
   const [slugTouched, setSlugTouched] = useState(!isNew);
   const [category, setCategory] = useState<ProductCategory>(product?.category ?? PRODUCT_CATEGORIES[0]);
   const [description, setDescription] = useState(product?.description ?? '');
-  const [price, setPrice] = useState(product ? (product.price_cents / 100).toFixed(2) : '');
+  const [price, setPrice] = useState(product ? String(Math.round((product.price_cents / 100) * USD_TO_KES / 10) * 10) : '');
   const [stock, setStock] = useState(product ? String(product.stock) : '0');
   const [badge, setBadge] = useState(product?.badge ?? '');
   const [imageUrl, setImageUrl] = useState(product?.image_url ?? '');
@@ -64,7 +65,7 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
       slug,
       category,
       description: description.trim(),
-      price_cents: Math.round(priceNumber * 100),
+      price_cents: Math.round((priceNumber / USD_TO_KES) * 100),
       stock: stockNumber,
       image_url: imageUrl.trim(),
       badge: badge.trim() || null,
@@ -152,7 +153,7 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
               </select>
             </div>
             <div className="grid gap-5 sm:grid-cols-3">
-              <TextField id="product-price" label="Price (USD)" type="number" value={price} onChange={setPrice} required hint="e.g. 24.99" />
+              <TextField id="product-price" label="Price (KSh)" type="number" value={price} onChange={setPrice} required hint="e.g. 85200" />
               <TextField id="product-stock" label="Stock" type="number" value={stock} onChange={setStock} required />
               <TextField id="product-badge" label="Badge" value={badge} onChange={setBadge} maxLength={24} hint="Optional, e.g. New" />
             </div>
