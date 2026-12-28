@@ -23,6 +23,8 @@ const EMPTY_SHIPPING: ShippingDetails = {
   notes: '',
 };
 
+const ONLINE_PAYMENTS = import.meta.env.VITE_ONLINE_PAYMENTS === 'true';
+
 const PAYMENT_ICONS = {
   wechat_pay: MessageCircle,
   alipay: Smartphone,
@@ -47,12 +49,15 @@ export function CheckoutPage() {
   const { items, subtotalCents, itemCount, setQuantity, removeItem, clearCart, reloadCatalog, catalogLoading, catalogError } =
     useCart();
   const [shipping, setShipping] = useState<ShippingDetails>(EMPTY_SHIPPING);
+  const [payMode, setPayMode] = useState<'online' | 'whatsapp'>('online');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [placed, setPlaced] = useState<PlacedOrder | null>(null);
 
   const updateField = (field: keyof ShippingDetails) => (value: string) =>
     setShipping((prev) => ({ ...prev, [field]: value }));
+
+  const useOnline = ONLINE_PAYMENTS && payMode === 'online';
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -76,7 +81,7 @@ export function CheckoutPage() {
     const { data, error } = await supabase.rpc('place_order', {
       p_items: items.map((item) => ({ product_id: item.product.id, quantity: item.quantity })),
       p_shipping: details,
-      p_payment_method: 'whatsapp',
+      p_payment_method: useOnline ? 'intasend' : 'whatsapp',
     });
 
     if (error || !isOrderResult(data)) {
@@ -85,6 +90,18 @@ export function CheckoutPage() {
       );
       setSubmitting(false);
       return;
+    }
+
+    if (useOnline) {
+      const { data: pay, error: payError } = await supabase.functions.invoke('create-payment', {
+        body: { tracking_code: data.tracking_code },
+      });
+      if (!payError && typeof pay?.url === 'string') {
+        clearCart();
+        window.location.assign(pay.url);
+        return;
+      }
+      // Could not start the online payment: the order is saved, so fall back to WhatsApp below.
     }
 
     const lines = items.map(
@@ -212,6 +229,37 @@ export function CheckoutPage() {
 
             <fieldset className="space-y-5 rounded-[2rem] border border-gold-100 bg-white p-7 shadow-sm sm:p-8">
               <legend className="font-display text-2xl font-semibold text-ink-900">Payment method</legend>
+              {ONLINE_PAYMENTS ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {([
+                    { id: 'online', label: 'Pay now', hint: 'M-Pesa, Airtel Money or card', Icon: CreditCard },
+                    { id: 'whatsapp', label: 'Order via WhatsApp', hint: 'We confirm and share payment details', Icon: MessageCircle },
+                  ] as const).map(({ id, label, hint, Icon }) => (
+                    <label
+                      key={id}
+                      className={`flex cursor-pointer items-start gap-4 rounded-2xl border-2 p-5 transition ${
+                        payMode === id ? 'border-gold-500 bg-gold-50' : 'border-ink-100 bg-white hover:border-gold-300'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="payMode"
+                        value={id}
+                        checked={payMode === id}
+                        onChange={() => setPayMode(id)}
+                        className="mt-1"
+                      />
+                      <span>
+                        <span className="flex items-center gap-2 font-semibold text-ink-900">
+                          <Icon className="h-5 w-5 text-gold-700" /> {label}
+                        </span>
+                        <span className="mt-1 block text-sm text-ink-500">{hint}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              ) : (
+                <>
               <p className="text-sm text-ink-500">
                 Online payments are launching soon. For now, send your order on WhatsApp and we will confirm everything and
                 share payment details with you.
@@ -243,6 +291,8 @@ export function CheckoutPage() {
                   );
                 })}
               </div>
+                </>
+              )}
             </fieldset>
 
             <div className="space-y-3">
@@ -258,13 +308,15 @@ export function CheckoutPage() {
               <button
                 type="submit"
                 disabled={items.length === 0 || submitting}
-                className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#25D366] px-8 py-4 text-base font-semibold text-white shadow-lg transition hover:brightness-95 disabled:opacity-60"
+                className={`inline-flex w-full items-center justify-center gap-3 rounded-full ${useOnline ? 'bg-ink-900' : 'bg-[#25D366]'} px-8 py-4 text-base font-semibold text-white shadow-lg transition hover:brightness-95 disabled:opacity-60`}
               >
-                {submitting ? <Loader2 className="h-6 w-6 animate-spin" /> : <WhatsAppIcon className="h-6 w-6" />}
-                {submitting ? 'Saving your order...' : `Place order and send on WhatsApp - ${formatPrice(subtotalCents)}`}
+                {submitting ? <Loader2 className="h-6 w-6 animate-spin" /> : useOnline ? <CreditCard className="h-6 w-6" /> : <WhatsAppIcon className="h-6 w-6" />}
+                {submitting ? 'Saving your order...' : useOnline ? `Pay now - ${formatPrice(subtotalCents)}` : `Place order and send on WhatsApp - ${formatPrice(subtotalCents)}`}
               </button>
               <p className="text-center text-xs text-ink-400">
-                We save your order and give you a tracking code, then open WhatsApp with the details ready to send.
+                {useOnline
+                  ? 'We save your order, then take you to a secure page to pay with M-Pesa or card. You are charged in KES.'
+                  : 'We save your order and give you a tracking code, then open WhatsApp with the details ready to send.'}
               </p>
             </div>
           </form>

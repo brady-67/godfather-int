@@ -29,7 +29,7 @@ export const PAYMENT_METHODS = [
 ] as const;
 
 // 'whatsapp' is how orders are placed today; the others are online methods that are coming soon.
-export type PaymentMethod = (typeof PAYMENT_METHODS)[number]['id'] | 'whatsapp';
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number]['id'] | 'whatsapp' | 'intasend';
 
 export interface StageDef {
   id: string;
@@ -110,6 +110,7 @@ export function getPaymentStatusLabel(status: string): string {
 
 export function getPaymentLabel(method: string): string {
   if (method === 'whatsapp') return 'Pay via WhatsApp';
+  if (method === 'intasend') return 'Paid online (M-Pesa / card)';
   return (
     PAYMENT_METHODS.find((m) => m.id === method)?.label ??
     MANUAL_PAYMENT_METHODS.find((m) => m.id === method)?.label ??
