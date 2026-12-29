@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { Product, ProductCategory } from '@/lib/types';
 
-const PRODUCT_COLUMNS = 'id, slug, name, category, description, price_cents, stock, image_url, badge';
+const PRODUCT_COLUMNS = '*';
 const IMAGE_BUCKET = 'product-images';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES: Record<string, string> = {
@@ -20,6 +20,12 @@ export interface ProductInput {
   stock: number;
   image_url: string;
   badge: string | null;
+  subcategory?: string | null;
+  model?: string | null;
+  trim_level?: string | null;
+  storage?: string | null;
+  color?: string | null;
+  condition?: string | null;
 }
 
 interface DbError {

@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Search, SlidersHorizontal } from 'lucide-react';
 import { ProductCard } from '@/components/shop/ProductCard';
+import { ElectronicsBanner } from '@/components/shop/ElectronicsBanner';
+import { ModelCard } from '@/components/shop/ModelCard';
+import { ModelDetailModal } from '@/components/shop/ModelDetailModal';
 import { ProductDetailModal } from '@/components/shop/ProductDetailModal';
 import { LiquidWave } from '@/components/ui/LiquidWave';
 import { Reveal } from '@/components/ui/Reveal';
@@ -8,6 +11,7 @@ import { useProducts } from '@/hooks/useProducts';
 import { countByCategory, type CategoryFilter } from '@/lib/catalog';
 import { PRODUCT_CATEGORIES, type Product } from '@/lib/types';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { generationOf, groupModels, trimRank, type ModelGroup } from '@/lib/variants';
 
 type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'name';
 
@@ -40,6 +44,21 @@ export function ShopPage() {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortKey>('featured');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [subcategory, setSubcategory] = useState('All');
+  const [trim, setTrim] = useState('All');
+  const [generation, setGeneration] = useState('All');
+  const [selectedGroup, setSelectedGroup] = useState<ModelGroup | null>(null);
+
+  const isIphone = category === 'Electronics' && subcategory === 'iPhone';
+  const iphoneProducts = useMemo(() => products.filter((p) => p.subcategory === 'iPhone' && p.model), [products]);
+  const trimOptions = useMemo(
+    () => [...new Set(iphoneProducts.map((p) => p.trim_level ?? 'Standard'))].sort((a, b) => trimRank(a) - trimRank(b)),
+    [iphoneProducts],
+  );
+  const generationOptions = useMemo(
+    () => [...new Set(iphoneProducts.map((p) => generationOf(p)))].sort((a, b) => b.localeCompare(a, undefined, { numeric: true })),
+    [iphoneProducts],
+  );
 
   const counts = useMemo(() => countByCategory(products), [products]);
 
@@ -47,11 +66,47 @@ export function ShopPage() {
     const needle = query.trim().toLowerCase();
     const filtered = products.filter((product) => {
       if (category !== 'All' && product.category !== category) return false;
+      if (category === 'Electronics' && subcategory !== 'All' && product.subcategory !== subcategory) return false;
+      if (isIphone) {
+        if (trim !== 'All' && (product.trim_level ?? 'Standard') !== trim) return false;
+        if (generation !== 'All' && generationOf(product) !== generation) return false;
+      }
       if (!needle) return true;
       return `${product.name} ${product.description} ${product.category}`.toLowerCase().includes(needle);
     });
     return sortProducts(filtered, sort);
-  }, [products, category, query, sort]);
+  }, [products, category, subcategory, isIphone, trim, generation, query, sort]);
+
+  const { groups, loose } = useMemo(() => {
+    const result = groupModels(visibleProducts);
+    result.groups.sort((a, b) => {
+      if (sort === 'price-asc') return a.fromCents - b.fromCents;
+      if (sort === 'price-desc') return b.fromCents - a.fromCents;
+      if (sort === 'name') return a.model.localeCompare(b.model, undefined, { numeric: true });
+      return b.model.localeCompare(a.model, undefined, { numeric: true });
+    });
+    return result;
+  }, [visibleProducts, sort]);
+
+  const allGroups = useMemo(() => groupModels(products).groups, [products]);
+
+  const chooseCategory = (value: CategoryFilter) => {
+    setCategory(value);
+    setSubcategory('All');
+    setTrim('All');
+    setGeneration('All');
+  };
+
+  const chooseSubcategory = (value: string) => {
+    setSubcategory(value);
+    setTrim('All');
+    setGeneration('All');
+  };
+
+  const chipClass = (active: boolean) =>
+    `shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition ${
+      active ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-200 bg-white text-ink-600 hover:border-gold-400'
+    }`;
 
   const categoryPills: CategoryFilter[] = ['All', ...PRODUCT_CATEGORIES];
 
@@ -135,7 +190,7 @@ export function ShopPage() {
                 <button
                   key={pill}
                   type="button"
-                  onClick={() => setCategory(pill)}
+                  onClick={() => chooseCategory(pill)}
                   aria-pressed={active}
                   className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition duration-300 ${
                     active
@@ -150,6 +205,37 @@ export function ShopPage() {
             })}
           </div>
         </div>
+
+        {category === 'Electronics' && (
+          <div className="mt-8 space-y-5">
+            <ElectronicsBanner active={subcategory} onSelect={chooseSubcategory} />
+
+            {isIphone && iphoneProducts.length > 0 && (
+              <div className="space-y-3 rounded-3xl border border-ink-100 p-5">
+                <div>
+                  <p className="text-sm font-semibold text-ink-900">Type</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {['All', ...trimOptions].map((option) => (
+                      <button key={option} type="button" onClick={() => setTrim(option)} aria-pressed={trim === option} className={chipClass(trim === option)}>
+                        {option === 'All' ? 'All types' : option}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-ink-900">Model</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {['All', ...generationOptions].map((option) => (
+                      <button key={option} type="button" onClick={() => setGeneration(option)} aria-pressed={generation === option} className={chipClass(generation === option)}>
+                        {option === 'All' ? 'All models' : option}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="mt-10">
           {error && (
@@ -205,8 +291,13 @@ export function ShopPage() {
 
           {!error && !loading && visibleProducts.length > 0 && (
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleProducts.map((product, index) => (
-                <Reveal key={product.id} delay={Math.min(index, 5) * 60} className="h-full">
+              {groups.map((group, index) => (
+                <Reveal key={group.key} delay={Math.min(index, 5) * 60} className="h-full">
+                  <ModelCard group={group} onOpen={setSelectedGroup} />
+                </Reveal>
+              ))}
+              {loose.map((product, index) => (
+                <Reveal key={product.id} delay={Math.min(index + groups.length, 5) * 60} className="h-full">
                   <ProductCard product={product} onOpen={setSelectedProduct} />
                 </Reveal>
               ))}
@@ -216,6 +307,7 @@ export function ShopPage() {
       </section>
 
       <ProductDetailModal product={selectedProduct} onClose={() => setSelectedProduct(null)} />
+      <ModelDetailModal group={selectedGroup} groups={allGroups} onSwitch={setSelectedGroup} onClose={() => setSelectedGroup(null)} />
     </div>
   );
 }

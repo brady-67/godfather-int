@@ -3,7 +3,8 @@ import { ImagePlus, Loader2 } from 'lucide-react';
 import { Dialog } from '@/components/ui/Dialog';
 import { TextField } from '@/components/ui/TextField';
 import { createProduct, slugify, updateProduct, uploadProductImage, type ProductInput } from '@/lib/admin-products';
-import { PRODUCT_CATEGORIES, type Product, type ProductCategory } from '@/lib/types';
+import { CONDITIONS, ELECTRONICS_SUBCATEGORIES, PRODUCT_CATEGORIES, TRIM_LEVELS, type Product, type ProductCategory } from '@/lib/types';
+import { IPHONE_SPECS, SUGGESTED_STORAGES } from '@/lib/variants';
 
 interface ProductFormDialogProps {
   product: Product | null;
@@ -25,6 +26,22 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
   const [stock, setStock] = useState(product ? String(product.stock) : '0');
   const [badge, setBadge] = useState(product?.badge ?? '');
   const [imageUrl, setImageUrl] = useState(product?.image_url ?? '');
+  const [subcategory, setSubcategory] = useState(product?.subcategory ?? '');
+  const [model, setModel] = useState(product?.model ?? '');
+  const [trimLevel, setTrimLevel] = useState(product?.trim_level ?? '');
+  const [storage, setStorage] = useState(product?.storage ?? '');
+  const [color, setColor] = useState(product?.color ?? '');
+  const [condition, setCondition] = useState(product?.condition ?? '');
+  const spec = IPHONE_SPECS[model.trim()];
+
+  const handleModelChange = (value: string) => {
+    setModel(value);
+    const match = IPHONE_SPECS[value.trim()];
+    if (match) {
+      setSubcategory('iPhone');
+      setTrimLevel(match.trim);
+    }
+  };
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +85,16 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
       stock: stockNumber,
       image_url: imageUrl.trim(),
       badge: badge.trim() || null,
+      ...(category === 'Electronics'
+        ? {
+            subcategory: subcategory || null,
+            model: model.trim() || null,
+            trim_level: trimLevel || null,
+            storage: storage.trim() || null,
+            color: color.trim() || null,
+            condition: condition || null,
+          }
+        : {}),
     };
 
     setSaving(true);
@@ -151,6 +178,69 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
                 ))}
               </select>
             </div>
+            {category === 'Electronics' && (
+              <div className="space-y-5 rounded-2xl border border-gold-200 bg-gold-50/40 p-5">
+                <p className="text-sm text-ink-600">
+                  Add one product per combination (model, storage, color, condition). Products with the same model name are grouped on one page in the shop.
+                </p>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <label htmlFor="product-subcategory" className="block text-sm font-medium text-ink-700">Electronics type</label>
+                    <select id="product-subcategory" value={subcategory} onChange={(e) => setSubcategory(e.target.value)} className="field">
+                      <option value="">Not set</option>
+                      {ELECTRONICS_SUBCATEGORIES.map((option) => (
+                        <option key={option} value={option}>{option}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="product-model" className="block text-sm font-medium text-ink-700">Model name</label>
+                    <input id="product-model" list="model-list" value={model} onChange={(e) => handleModelChange(e.target.value)} maxLength={60} placeholder="e.g. iPhone 16 Pro" className="field" />
+                    <datalist id="model-list">
+                      {Object.keys(IPHONE_SPECS).map((name) => (
+                        <option key={name} value={name} />
+                      ))}
+                    </datalist>
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="product-trim" className="block text-sm font-medium text-ink-700">Type (iPhone)</label>
+                    <select id="product-trim" value={trimLevel} onChange={(e) => setTrimLevel(e.target.value)} className="field">
+                      <option value="">Not set</option>
+                      {TRIM_LEVELS.map((option) => (
+                        <option key={option} value={option}>{option}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="product-condition" className="block text-sm font-medium text-ink-700">Condition</label>
+                    <select id="product-condition" value={condition} onChange={(e) => setCondition(e.target.value)} className="field">
+                      <option value="">Not set</option>
+                      {CONDITIONS.map((option) => (
+                        <option key={option} value={option}>{option}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="product-storage" className="block text-sm font-medium text-ink-700">Storage</label>
+                    <input id="product-storage" list="storage-list" value={storage} onChange={(e) => setStorage(e.target.value)} maxLength={20} placeholder="e.g. 256 GB" className="field" />
+                    <datalist id="storage-list">
+                      {(spec?.storages ?? SUGGESTED_STORAGES).map((option) => (
+                        <option key={option} value={option} />
+                      ))}
+                    </datalist>
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="product-color" className="block text-sm font-medium text-ink-700">Color</label>
+                    <input id="product-color" list="color-list" value={color} onChange={(e) => setColor(e.target.value)} maxLength={30} placeholder="e.g. Black Titanium" className="field" />
+                    <datalist id="color-list">
+                      {(spec?.colors ?? []).map((option) => (
+                        <option key={option} value={option} />
+                      ))}
+                    </datalist>
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="grid gap-5 sm:grid-cols-3">
               <TextField id="product-price" label="Price (USD)" type="number" value={price} onChange={setPrice} required hint="e.g. 24.99" />
               <TextField id="product-stock" label="Stock" type="number" value={stock} onChange={setStock} required />

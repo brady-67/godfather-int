@@ -19,7 +19,28 @@ export interface Product {
   stock: number;
   image_url: string;
   badge: string | null;
+  subcategory?: string | null;
+  model?: string | null;
+  trim_level?: string | null;
+  storage?: string | null;
+  color?: string | null;
+  condition?: string | null;
 }
+
+export const ELECTRONICS_SUBCATEGORIES = [
+  'iPhone',
+  'Android',
+  'iPad',
+  'MacBook',
+  'Windows Laptops',
+  'AirPods',
+  'Gaming consoles',
+  'Smartwatches',
+  'Home appliances',
+] as const;
+
+export const TRIM_LEVELS = ['Standard', 'Plus', 'Pro', 'Pro Max', 'Air', 'e'] as const;
+export const CONDITIONS = ['New', 'Excellent', 'Good', 'Fair'] as const;
 
 export const PAYMENT_METHODS = [
   { id: 'wechat_pay', label: 'WeChat Pay', hint: 'Scan and pay in WeChat' },
