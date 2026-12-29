@@ -5,7 +5,7 @@ interface DialogProps {
   open: boolean;
   onClose: () => void;
   title: string;
-  align?: 'center' | 'right';
+  align?: 'center' | 'right' | 'bottom';
   children: ReactNode;
 }
 
@@ -33,7 +33,9 @@ export function Dialog({ open, onClose, title, align = 'center', children }: Dia
   const panelClass =
     align === 'right'
       ? 'ml-auto h-full w-full max-w-md animate-slide-in-right rounded-none sm:rounded-l-3xl'
-      : 'mx-auto my-auto w-full max-w-4xl animate-scale-in rounded-3xl';
+      : align === 'bottom'
+        ? 'mx-auto mt-auto max-h-[88vh] w-full max-w-lg animate-slide-up rounded-t-3xl'
+        : 'mx-auto my-auto w-full max-w-4xl animate-scale-in rounded-3xl';
 
   return (
     <div className="fixed inset-0 z-[60] flex">

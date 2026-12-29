@@ -42,6 +42,11 @@ export function generationOf(product: Pick<Product, 'model'>): string {
   return model;
 }
 
+/** "256 GB, Black, Excellent" for variant products; empty for plain ones. */
+export function variantLabel(product: Pick<Product, 'storage' | 'color' | 'condition'>): string {
+  return [product.storage, product.color, product.condition].filter(Boolean).join(', ');
+}
+
 const uniq = <T,>(values: (T | null | undefined)[]): T[] => [...new Set(values.filter((v): v is T => v != null && v !== ('' as unknown as T)))];
 
 export function modelSlug(model: string): string {

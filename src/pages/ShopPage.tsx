@@ -1,323 +1,361 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Search, SlidersHorizontal } from 'lucide-react';
-import { ProductCard } from '@/components/shop/ProductCard';
-import { ElectronicsBanner } from '@/components/shop/ElectronicsBanner';
-import { ModelCard } from '@/components/shop/ModelCard';
-import { ProductDetailModal } from '@/components/shop/ProductDetailModal';
-import { LiquidWave } from '@/components/ui/LiquidWave';
-import { Reveal } from '@/components/ui/Reveal';
-import { useProducts } from '@/hooks/useProducts';
-import { countByCategory, type CategoryFilter } from '@/lib/catalog';
-import { ELECTRONICS_SUBCATEGORIES, PRODUCT_CATEGORIES, type Product } from '@/lib/types';
-import { usePageMeta } from '@/hooks/usePageMeta';
 import { useSearchParams } from 'react-router-dom';
-import { generationOf, groupModels, trimRank } from '@/lib/variants';
+import { AlertTriangle, LayoutGrid, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ProductTile } from '@/components/shop/ProductTile';
+import { ShopFilters, type FilterValues } from '@/components/shop/ShopFilters';
+import { Dialog } from '@/components/ui/Dialog';
+import { useProducts } from '@/hooks/useProducts';
+import { usePageMeta } from '@/hooks/usePageMeta';
+import { buildListings, countByListingCategory, orderListings, SORT_OPTIONS } from '@/lib/listings';
+import { ELECTRONICS_SUBCATEGORIES, PRODUCT_CATEGORIES } from '@/lib/types';
+import { conditionRank, generationOf, trimRank } from '@/lib/variants';
 
-type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'name';
+const toCents = (value: string): number | null => {
+  const n = Number.parseFloat(value);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null;
+};
 
-const SORT_OPTIONS: { value: SortKey; label: string }[] = [
-  { value: 'featured', label: 'Featured' },
-  { value: 'price-asc', label: 'Price: low to high' },
-  { value: 'price-desc', label: 'Price: high to low' },
-  { value: 'name', label: 'Name A to Z' },
-];
-
-function sortProducts(products: Product[], sort: SortKey): Product[] {
-  const sorted = [...products];
-  switch (sort) {
-    case 'price-asc':
-      return sorted.sort((a, b) => a.price_cents - b.price_cents);
-    case 'price-desc':
-      return sorted.sort((a, b) => b.price_cents - a.price_cents);
-    case 'name':
-      return sorted.sort((a, b) => a.name.localeCompare(b.name));
-    case 'featured':
-    default:
-      return sorted.sort((a, b) => Number(Boolean(b.badge)) - Number(Boolean(a.badge)) || a.name.localeCompare(b.name));
-  }
-}
+const unique = (values: (string | null | undefined)[]) => [...new Set(values.filter((v): v is string => Boolean(v)))];
 
 export function ShopPage() {
-  usePageMeta({ title: 'Shop', description: 'Quality electronics, tea and ceramics, textiles, home and kitchen goods, tools and beauty products, sourced through our global supplier network and shipped worldwide.' });
+  usePageMeta({
+    title: 'Shop',
+    description:
+      'Quality electronics, tea and ceramics, textiles, home and kitchen goods, tools and beauty products, sourced through our global supplier network and shipped worldwide.',
+  });
   const { products, loading, error, reload } = useProducts();
-  const [searchParams] = useSearchParams();
-  const [category, setCategory] = useState<CategoryFilter>(PRODUCT_CATEGORIES.find((c) => c === searchParams.get('cat')) ?? 'All');
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<SortKey>('featured');
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [subcategory, setSubcategory] = useState<string>(ELECTRONICS_SUBCATEGORIES.find((c) => c === searchParams.get('sub')) ?? 'All');
-  const [trim, setTrim] = useState('All');
-  const [generation, setGeneration] = useState('All');
+  const [params, setParams] = useSearchParams();
+  const [sheetOpen, setSheetOpen] = useState(false);
 
-  const isIphone = category === 'Electronics' && subcategory === 'iPhone';
-  const iphoneProducts = useMemo(() => products.filter((p) => p.subcategory === 'iPhone' && p.model), [products]);
-  const trimOptions = useMemo(
-    () => [...new Set(iphoneProducts.map((p) => p.trim_level ?? 'Standard'))].sort((a, b) => trimRank(a) - trimRank(b)),
-    [iphoneProducts],
+  // Everything the shopper has chosen lives in the address bar, so Back and shared links work.
+  const category = PRODUCT_CATEGORIES.find((c) => c === params.get('cat')) ?? null;
+  const subcategory = category === 'Electronics' ? (ELECTRONICS_SUBCATEGORIES.find((s) => s === params.get('sub')) ?? null) : null;
+  const isIphone = subcategory === 'iPhone';
+  const query = params.get('q') ?? '';
+  const sort = SORT_OPTIONS.find((o) => o.value === params.get('sort'))?.value ?? 'featured';
+  const filters: FilterValues = {
+    min: params.get('min') ?? '',
+    max: params.get('max') ?? '',
+    inStock: params.get('stock') === '1',
+    condition: params.get('cond') ?? '',
+    trim: isIphone ? (params.get('trim') ?? '') : '',
+    generation: isIphone ? (params.get('gen') ?? '') : '',
+  };
+
+  const update = (patch: Record<string, string | null>) =>
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        for (const [key, value] of Object.entries(patch)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+
+  const changeFilters = (patch: Partial<FilterValues>) => {
+    const next: Record<string, string | null> = {};
+    if ('min' in patch) next.min = patch.min || null;
+    if ('max' in patch) next.max = patch.max || null;
+    if ('inStock' in patch) next.stock = patch.inStock ? '1' : null;
+    if ('condition' in patch) next.cond = patch.condition || null;
+    if ('trim' in patch) next.trim = patch.trim || null;
+    if ('generation' in patch) next.gen = patch.generation || null;
+    update(next);
+  };
+
+  const chooseCategory = (value: string | null) => update({ cat: value, sub: null, cond: null, trim: null, gen: null });
+  const chooseSubcategory = (value: string | null) => update({ sub: value, trim: null, gen: null });
+  const clearFilters = () => update({ q: null, min: null, max: null, stock: null, cond: null, trim: null, gen: null });
+  const clearEverything = () => update({ q: null, cat: null, sub: null, min: null, max: null, stock: null, cond: null, trim: null, gen: null });
+
+  // Search narrows everything first; the category tiles then show where the matches are.
+  const needle = query.trim().toLowerCase();
+  const searchPool = useMemo(
+    () =>
+      needle
+        ? products.filter((p) =>
+            [p.name, p.description, p.category, p.subcategory, p.model, p.color, p.storage].filter(Boolean).join(' ').toLowerCase().includes(needle),
+          )
+        : products,
+    [products, needle],
   );
-  const generationOptions = useMemo(
-    () => [...new Set(iphoneProducts.map((p) => generationOf(p)))].sort((a, b) => b.localeCompare(a, undefined, { numeric: true })),
-    [iphoneProducts],
-  );
+  const searchListings = useMemo(() => buildListings(searchPool), [searchPool]);
+  const tileCounts = useMemo(() => countByListingCategory(searchListings), [searchListings]);
+  const allListingsCount = useMemo(() => buildListings(products).length, [products]);
 
-  const counts = useMemo(() => countByCategory(products), [products]);
-
-  const visibleProducts = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const filtered = products.filter((product) => {
-      if (category !== 'All' && product.category !== category) return false;
-      if (category === 'Electronics' && subcategory !== 'All' && product.subcategory !== subcategory) return false;
-      if (isIphone) {
-        if (trim !== 'All' && (product.trim_level ?? 'Standard') !== trim) return false;
-        if (generation !== 'All' && generationOf(product) !== generation) return false;
-      }
-      if (!needle) return true;
-      return `${product.name} ${product.description} ${product.category}`.toLowerCase().includes(needle);
-    });
-    return sortProducts(filtered, sort);
-  }, [products, category, subcategory, isIphone, trim, generation, query, sort]);
-
-  const { groups, loose } = useMemo(() => {
-    const result = groupModels(visibleProducts);
-    result.groups.sort((a, b) => {
-      if (sort === 'price-asc') return a.fromCents - b.fromCents;
-      if (sort === 'price-desc') return b.fromCents - a.fromCents;
-      if (sort === 'name') return a.model.localeCompare(b.model, undefined, { numeric: true });
-      return b.model.localeCompare(a.model, undefined, { numeric: true });
-    });
-    return result;
-  }, [visibleProducts, sort]);
-
-  // Banner photos come from your own product photos: the first in-stock phone/tablet/etc. of each type.
-  const tileImages = useMemo(() => {
+  const categoryImages = useMemo(() => {
     const images: Record<string, string> = {};
-    for (const product of [...products].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0))) {
-      if (product.subcategory && product.image_url && !images[product.subcategory]) images[product.subcategory] = product.image_url;
+    for (const listing of orderListings(buildListings(products), 'featured', false)) {
+      const image = listing.kind === 'group' ? listing.group.image_url : listing.product.image_url;
+      if (image && !images[listing.category]) images[listing.category] = image;
     }
     return images;
   }, [products]);
 
-  const chooseCategory = (value: CategoryFilter) => {
-    setCategory(value);
-    setSubcategory('All');
-    setTrim('All');
-    setGeneration('All');
-  };
+  const subcategoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const listing of searchListings) {
+      if (listing.category !== 'Electronics') continue;
+      const sub = (listing.kind === 'group' ? listing.group.subcategory : listing.product.subcategory) || 'Other';
+      counts[sub] = (counts[sub] ?? 0) + 1;
+    }
+    return counts;
+  }, [searchListings]);
 
-  const chooseSubcategory = (value: string) => {
-    setSubcategory(value);
-    setTrim('All');
-    setGeneration('All');
-  };
+  const minCents = toCents(filters.min);
+  const maxCents = toCents(filters.max);
 
-  const chipClass = (active: boolean) =>
-    `shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition ${
-      active ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-200 bg-white text-ink-600 hover:border-gold-400'
+  const listings = useMemo(() => {
+    const filtered = searchPool.filter((p) => {
+      if (category && p.category !== category) return false;
+      if (subcategory && p.subcategory !== subcategory) return false;
+      if (isIphone) {
+        if (filters.trim && (p.trim_level ?? 'Standard') !== filters.trim) return false;
+        if (filters.generation && generationOf(p) !== filters.generation) return false;
+      }
+      if (filters.condition && (p.condition ?? '') !== filters.condition) return false;
+      if (minCents !== null && p.price_cents < minCents) return false;
+      if (maxCents !== null && p.price_cents > maxCents) return false;
+      if (filters.inStock && p.stock <= 0) return false;
+      return true;
+    });
+    return orderListings(buildListings(filtered), sort, !category);
+  }, [searchPool, category, subcategory, isIphone, filters.trim, filters.generation, filters.condition, filters.inStock, minCents, maxCents, sort]);
+
+  // Options for the filters come from the products you actually have in the chosen area.
+  const scope = useMemo(
+    () => products.filter((p) => (!category || p.category === category) && (!subcategory || p.subcategory === subcategory)),
+    [products, category, subcategory],
+  );
+  const conditions = useMemo(() => unique(scope.map((p) => p.condition)).sort((a, b) => conditionRank(a) - conditionRank(b)), [scope]);
+  const phones = useMemo(() => products.filter((p) => p.subcategory === 'iPhone' && p.model), [products]);
+  const trims = useMemo(() => (isIphone ? unique(phones.map((p) => p.trim_level ?? 'Standard')).sort((a, b) => trimRank(a) - trimRank(b)) : []), [isIphone, phones]);
+  const generations = useMemo(
+    () => (isIphone ? unique(phones.map((p) => generationOf(p))).sort((a, b) => b.localeCompare(a, undefined, { numeric: true })) : []),
+    [isIphone, phones],
+  );
+
+  const activeFilters: { id: string; label: string; clear: () => void }[] = [];
+  if (needle) activeFilters.push({ id: 'q', label: `Search: ${query.trim()}`, clear: () => update({ q: null }) });
+  if (filters.min || filters.max) {
+    const label = filters.min && filters.max ? `$${filters.min} to $${filters.max}` : filters.min ? `From $${filters.min}` : `Up to $${filters.max}`;
+    activeFilters.push({ id: 'price', label, clear: () => update({ min: null, max: null }) });
+  }
+  if (filters.inStock) activeFilters.push({ id: 'stock', label: 'In stock', clear: () => update({ stock: null }) });
+  if (filters.condition) activeFilters.push({ id: 'cond', label: filters.condition, clear: () => update({ cond: null }) });
+  if (filters.trim) activeFilters.push({ id: 'trim', label: filters.trim, clear: () => update({ trim: null }) });
+  if (filters.generation) activeFilters.push({ id: 'gen', label: filters.generation, clear: () => update({ gen: null }) });
+  const filterCount = activeFilters.filter((f) => f.id !== 'q').length;
+
+  const tileClass = (active: boolean) =>
+    `group flex w-32 shrink-0 snap-start flex-col overflow-hidden rounded-xl border bg-white text-left transition sm:w-auto ${
+      active ? 'border-ink-900 border-b-4 border-b-gold-400' : 'border-ink-100 hover:border-ink-300'
     }`;
 
-  const categoryPills: CategoryFilter[] = ['All', ...PRODUCT_CATEGORIES];
+  const chipClass = (active: boolean) =>
+    `shrink-0 rounded-full border px-4 py-1.5 text-sm transition ${
+      active ? 'border-ink-900 bg-ink-900 font-semibold text-white' : 'border-ink-200 bg-white text-ink-700 hover:border-ink-400'
+    }`;
+
+  const resultsReady = !error && !loading;
 
   return (
-    <div>
-      <section className="relative overflow-hidden bg-gradient-to-b from-gold-50 via-white to-white">
-        <div className="liquid-blob -left-24 top-10 h-96 w-96 bg-gold-200/60" />
-        <div className="liquid-blob -right-20 top-0 h-[28rem] w-[28rem] bg-gold-300/40" style={{ animationDelay: '-6s' }} />
-
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-16 sm:px-8 lg:grid-cols-2 lg:pt-20">
-          <Reveal>
-            <p className="eyebrow">The Shop</p>
-            <h1 className="mt-5 text-5xl font-semibold leading-[1.05] sm:text-6xl">
-              Quality goods, <span className="text-gold-shimmer">ready to ship worldwide</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-600">
-              Browse a curated selection of physical goods sourced through our global supplier network. Filter by category,
-              check live stock, and send your order to our team on WhatsApp.
+    <div className="bg-white">
+      <div className="mx-auto max-w-7xl px-4 pb-24 pt-8 sm:px-8 sm:pt-10">
+        <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h1 className="font-display text-4xl font-semibold sm:text-5xl">Shop</h1>
+            <p className="mt-1 text-ink-500">
+              {loading ? 'Loading the catalog' : `${allListingsCount} products in ${PRODUCT_CATEGORIES.length} categories, shipped worldwide`}
             </p>
-          </Reveal>
-
-          <Reveal delay={150}>
-            <div className="relative mx-auto aspect-[5/4] w-full max-w-xl">
-              <div className="gold-ring animate-spin-slow absolute -inset-3 rounded-[2.5rem] opacity-80 blur-[1px]" />
-              <div className="absolute inset-0 overflow-hidden rounded-[2.2rem] bg-white p-1.5">
-                <img
-                  src="https://images.pexels.com/photos/7232404/pexels-photo-7232404.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
-                  alt="Lustrous gold satin fabric draped in soft folds"
-                  className="h-full w-full rounded-[2rem] object-cover"
-                />
-              </div>
-              <div className="absolute -bottom-6 -left-6 rounded-2xl border border-gold-200 bg-white/95 px-5 py-4 shadow-gold backdrop-blur animate-float">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-700">Catalog</p>
-                <p className="font-display text-2xl font-semibold text-ink-900">
-                  {loading ? 'Loading' : `${products.length} products`}
-                </p>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-        <LiquidWave gradientId="shop-wave" className="bottom-0 h-20" />
-      </section>
-
-      <section className="mx-auto max-w-7xl px-5 pb-24 pt-6 sm:px-8">
-        <div className="sticky top-20 z-30 -mx-2 space-y-4 rounded-3xl bg-white/90 p-2 backdrop-blur-xl sm:top-24">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="relative w-full lg:max-w-md">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-400" />
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search products"
-                aria-label="Search products"
-                className="field rounded-full py-3 pl-12"
-              />
-            </div>
-
-            <label className="relative flex items-center gap-3 self-start text-sm text-ink-600 lg:self-auto">
-              <SlidersHorizontal className="h-4 w-4 text-gold-700" />
-              <span className="sr-only">Sort products</span>
-              <select
-                value={sort}
-                onChange={(event) => setSort(event.target.value as SortKey)}
-                className="field w-auto rounded-full py-2.5 pr-10"
-              >
-                {SORT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
-
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {categoryPills.map((pill) => {
-              const active = category === pill;
-              const count = pill === 'All' ? products.length : counts[pill] ?? 0;
-              return (
-                <button
-                  key={pill}
-                  type="button"
-                  onClick={() => chooseCategory(pill)}
-                  aria-pressed={active}
-                  className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition duration-300 ${
-                    active
-                      ? 'border-ink-900 bg-ink-900 text-white shadow-soft'
-                      : 'border-ink-200 bg-white text-ink-600 hover:border-gold-400 hover:text-ink-900'
-                  }`}
-                >
-                  {pill}
-                  <span className={`ml-2 text-xs ${active ? 'text-gold-300' : 'text-ink-400'}`}>{count}</span>
-                </button>
-              );
-            })}
+          <div className="relative w-full lg:max-w-md">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => update({ q: event.target.value || null })}
+              placeholder="Search phones, tea, fabrics, tools"
+              aria-label="Search products"
+              className="field rounded-full py-3 pl-12"
+            />
           </div>
-        </div>
+        </header>
+
+        <nav aria-label="Categories" className="-mx-4 mt-8 flex scroll-pl-4 snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 lg:grid-cols-7 [&::-webkit-scrollbar]:hidden">
+          <button type="button" onClick={() => chooseCategory(null)} aria-pressed={!category} className={tileClass(!category)}>
+            <span className="flex h-20 items-center justify-center bg-ink-50/70 text-ink-400">
+              <LayoutGrid className="h-8 w-8" />
+            </span>
+            <span className="p-3">
+              <span className="block text-sm font-semibold text-ink-900">All products</span>
+              <span className="block text-xs text-ink-500">{Object.values(tileCounts).reduce((a, b) => a + b, 0)} items</span>
+            </span>
+          </button>
+          {PRODUCT_CATEGORIES.map((name) => {
+            const active = category === name;
+            return (
+              <button key={name} type="button" onClick={() => chooseCategory(active ? null : name)} aria-pressed={active} className={tileClass(active)}>
+                <span className="flex h-20 items-center justify-center bg-ink-50/70">
+                  {categoryImages[name] ? (
+                    <img src={categoryImages[name]} alt="" loading="lazy" className="h-full w-full object-contain p-2" />
+                  ) : (
+                    <LayoutGrid className="h-8 w-8 text-ink-300" />
+                  )}
+                </span>
+                <span className="p-3">
+                  <span className="block text-sm font-semibold leading-tight text-ink-900">{name}</span>
+                  <span className="block text-xs text-ink-500">{tileCounts[name] ?? 0} items</span>
+                </span>
+              </button>
+            );
+          })}
+        </nav>
 
         {category === 'Electronics' && (
-          <div className="mt-8 space-y-5">
-            <ElectronicsBanner active={subcategory} images={tileImages} onSelect={chooseSubcategory} />
-
-            {isIphone && iphoneProducts.length > 0 && (
-              <div className="space-y-3 rounded-3xl border border-ink-100 p-5">
-                <div>
-                  <p className="text-sm font-semibold text-ink-900">Type</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {['All', ...trimOptions].map((option) => (
-                      <button key={option} type="button" onClick={() => setTrim(option)} aria-pressed={trim === option} className={chipClass(trim === option)}>
-                        {option === 'All' ? 'All types' : option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-ink-900">Model</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {['All', ...generationOptions].map((option) => (
-                      <button key={option} type="button" onClick={() => setGeneration(option)} aria-pressed={generation === option} className={chipClass(generation === option)}>
-                        {option === 'All' ? 'All models' : option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
+          <div role="group" aria-label="Electronics type" className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
+            <button type="button" aria-pressed={!subcategory} onClick={() => chooseSubcategory(null)} className={chipClass(!subcategory)}>
+              All electronics
+            </button>
+            {ELECTRONICS_SUBCATEGORIES.filter((name) => (subcategoryCounts[name] ?? 0) > 0 || subcategory === name).map((name) => (
+              <button key={name} type="button" aria-pressed={subcategory === name} onClick={() => chooseSubcategory(name)} className={chipClass(subcategory === name)}>
+                {name}
+                <span className={`ml-1.5 text-xs ${subcategory === name ? 'text-ink-200' : 'text-ink-400'}`}>{subcategoryCounts[name] ?? 0}</span>
+              </button>
+            ))}
           </div>
         )}
 
-        <div className="mt-10">
-          {error && (
-            <div className="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-3xl border border-crimson-50 bg-crimson-50 p-8 text-center">
-              <AlertTriangle className="h-8 w-8 text-crimson-600" />
-              <p className="text-crimson-700">{error}</p>
-              <button
-                type="button"
-                onClick={() => void reload()}
-                className="rounded-full bg-ink-900 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-gold-500 hover:text-ink-900"
-              >
-                Try again
-              </button>
+        <div className="mt-8 grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <aside className="hidden lg:block" aria-label="Filters">
+            <div className="sticky top-28 rounded-xl border border-ink-100 p-5">
+              <div className="mb-5 flex items-center justify-between">
+                <h2 className="font-sans !text-base font-semibold">Filters</h2>
+                {filterCount > 0 && (
+                  <button type="button" onClick={clearFilters} className="text-sm font-semibold text-gold-700 hover:text-ink-900">
+                    Clear all
+                  </button>
+                )}
+              </div>
+              <ShopFilters values={filters} onChange={changeFilters} conditions={conditions} trims={trims} generations={generations} />
             </div>
-          )}
+          </aside>
 
-          {!error && loading && (
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {[0, 1, 2, 3, 4, 5].map((key) => (
-                <div key={key} className="space-y-4 rounded-3xl border border-ink-100 p-4">
-                  <div className="skeleton aspect-[4/3] rounded-2xl" />
-                  <div className="skeleton h-4 w-1/3 rounded-full" />
-                  <div className="skeleton h-7 w-2/3 rounded-full" />
-                  <div className="skeleton h-4 w-full rounded-full" />
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-ink-600" aria-live="polite">
+                {resultsReady ? `${listings.length} ${listings.length === 1 ? 'product' : 'products'}` : '\u00A0'}
+              </p>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSheetOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-full border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-800 lg:hidden"
+                >
+                  <SlidersHorizontal className="h-4 w-4" />
+                  Filters
+                  {filterCount > 0 && <span className="rounded-full bg-ink-900 px-1.5 text-xs text-white">{filterCount}</span>}
+                </button>
+                <label className="flex items-center gap-2 text-sm text-ink-600">
+                  <span className="hidden sm:inline">Sort by</span>
+                  <span className="sr-only sm:hidden">Sort by</span>
+                  <select value={sort} onChange={(event) => update({ sort: event.target.value === 'featured' ? null : event.target.value })} className="field w-auto rounded-full py-2 pr-9 text-sm">
+                    {SORT_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            {activeFilters.length > 0 && (
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {activeFilters.map((filter) => (
+                  <li key={filter.id}>
+                    <button
+                      type="button"
+                      onClick={filter.clear}
+                      aria-label={`Remove filter: ${filter.label}`}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-ink-50 px-3 py-1 text-sm text-ink-800 transition hover:bg-ink-100"
+                    >
+                      {filter.label}
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="mt-5">
+              {error && (
+                <div className="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-2xl bg-crimson-50 p-8 text-center">
+                  <AlertTriangle className="h-8 w-8 text-crimson-600" />
+                  <p className="text-crimson-700">{error}</p>
+                  <button type="button" onClick={() => void reload()} className="rounded-lg bg-ink-900 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-ink-700">
+                    Try again
+                  </button>
                 </div>
-              ))}
-            </div>
-          )}
+              )}
 
-          {!error && !loading && products.length === 0 && (
-            <div className="mx-auto max-w-md py-16 text-center">
-              <p className="font-display text-3xl font-semibold text-ink-900">New products coming soon</p>
-              <p className="mt-3 text-ink-500">We are restocking the shop. Please check back shortly.</p>
-            </div>
-          )}
+              {!error && loading && (
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+                  {Array.from({ length: 8 }, (_, key) => (
+                    <div key={key} className="space-y-3 rounded-xl border border-ink-100 p-3">
+                      <div className="skeleton aspect-square rounded-lg" />
+                      <div className="skeleton h-4 w-3/4 rounded-full" />
+                      <div className="skeleton h-5 w-1/2 rounded-full" />
+                    </div>
+                  ))}
+                </div>
+              )}
 
-          {!error && !loading && products.length > 0 && visibleProducts.length === 0 && (
-            <div className="mx-auto max-w-md py-16 text-center">
-              <p className="font-display text-3xl font-semibold text-ink-900">No products match your search</p>
-              <p className="mt-3 text-ink-500">Try a different keyword or choose another category.</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('');
-                  setCategory('All');
-                }}
-                className="mt-6 rounded-full border border-gold-400 px-6 py-2.5 text-sm font-semibold text-ink-900 transition hover:bg-gold-50"
-              >
-                Clear filters
-              </button>
-            </div>
-          )}
+              {resultsReady && products.length === 0 && (
+                <div className="mx-auto max-w-md py-16 text-center">
+                  <p className="text-2xl font-semibold text-ink-900">New products are on the way</p>
+                  <p className="mt-2 text-ink-500">We are restocking the shop. Check back soon, or message us on WhatsApp to ask for something specific.</p>
+                </div>
+              )}
 
-          {!error && !loading && visibleProducts.length > 0 && category === 'Electronics' && subcategory !== 'All' && (
-            <h2 className="mb-5 text-2xl font-semibold text-ink-900">{subcategory} deals</h2>
-          )}
+              {resultsReady && products.length > 0 && listings.length === 0 && (
+                <div className="mx-auto max-w-md py-16 text-center">
+                  <p className="text-2xl font-semibold text-ink-900">Nothing matches these filters</p>
+                  <p className="mt-2 text-ink-500">Widen the price range, turn off the stock filter, or try a different search.</p>
+                  <button type="button" onClick={clearEverything} className="mt-6 rounded-lg border border-ink-900 px-6 py-2.5 text-sm font-semibold text-ink-900 transition hover:bg-ink-900 hover:text-white">
+                    Clear all filters
+                  </button>
+                </div>
+              )}
 
-          {!error && !loading && visibleProducts.length > 0 && (
-            <div className={`grid gap-6 sm:grid-cols-2 ${category === 'Electronics' ? 'lg:grid-cols-4' : 'lg:grid-cols-3 sm:gap-8'}`}>
-              {groups.map((group, index) => (
-                <Reveal key={group.key} delay={Math.min(index, 5) * 60} className="h-full">
-                  <ModelCard group={group} />
-                </Reveal>
-              ))}
-              {loose.map((product, index) => (
-                <Reveal key={product.id} delay={Math.min(index + groups.length, 5) * 60} className="h-full">
-                  <ProductCard product={product} onOpen={setSelectedProduct} />
-                </Reveal>
-              ))}
+              {resultsReady && listings.length > 0 && (
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+                  {listings.map((listing) => (
+                    <ProductTile key={listing.key} listing={listing} />
+                  ))}
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
-      </section>
+      </div>
 
-      <ProductDetailModal product={selectedProduct} onClose={() => setSelectedProduct(null)} />
+      <Dialog open={sheetOpen} onClose={() => setSheetOpen(false)} title="Filters" align="bottom">
+        <div className="flex-1 overflow-y-auto px-6 py-5">
+          <ShopFilters values={filters} onChange={changeFilters} conditions={conditions} trims={trims} generations={generations} />
+        </div>
+        <footer className="flex gap-3 border-t border-ink-100 px-6 py-4">
+          <button type="button" onClick={clearFilters} disabled={activeFilters.length === 0} className="rounded-lg border border-ink-200 px-5 py-3 text-sm font-semibold text-ink-800 disabled:text-ink-300">
+            Clear all
+          </button>
+          <button type="button" onClick={() => setSheetOpen(false)} className="flex-1 rounded-lg bg-ink-900 px-5 py-3 text-sm font-semibold text-white">
+            Show {listings.length} {listings.length === 1 ? 'product' : 'products'}
+          </button>
+        </footer>
+      </Dialog>
     </div>
   );
 }

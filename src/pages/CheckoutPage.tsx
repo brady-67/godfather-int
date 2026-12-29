@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, CreditCard, Loader2, MessageCircle, ShoppingBag, Smartphone, Wallet } from 'lucide-react';
 import { QuantityStepper } from '@/components/ui/QuantityStepper';
-import { Reveal } from '@/components/ui/Reveal';
 import { TextField } from '@/components/ui/TextField';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { useCart } from '@/contexts/CartContext';
@@ -10,6 +9,7 @@ import { COMPANY, whatsappLink } from '@/lib/company';
 import { formatKes, formatPrice } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { PAYMENT_METHODS, type ShippingDetails } from '@/lib/types';
+import { variantLabel } from '@/lib/variants';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 const EMPTY_SHIPPING: ShippingDetails = {
@@ -197,12 +197,10 @@ export function CheckoutPage() {
   }
 
   return (
-    <div className="bg-gradient-to-b from-gold-50/70 via-white to-white">
-      <section className="mx-auto max-w-6xl px-5 pb-24 pt-32 sm:px-8 lg:pt-36">
-        <Reveal>
-          <p className="eyebrow">Checkout</p>
-          <h1 className="mt-4 text-4xl font-semibold text-ink-900 sm:text-5xl">Complete your order</h1>
-        </Reveal>
+    <div className="bg-white">
+      <section className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-8">
+        <h1 className="text-4xl font-semibold text-ink-900 sm:text-5xl">Checkout</h1>
+        <p className="mt-2 text-ink-500">Enter your delivery details and choose how you want to pay.</p>
 
         {catalogError && (
           <div className="mt-8 flex items-center gap-3 rounded-2xl border border-crimson-50 bg-crimson-50 px-5 py-4 text-crimson-700">
@@ -211,10 +209,10 @@ export function CheckoutPage() {
           </div>
         )}
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
-          <form onSubmit={handleSubmit} className="space-y-10">
-            <fieldset className="space-y-5 rounded-[2rem] border border-gold-100 bg-white p-7 shadow-sm sm:p-8">
-              <legend className="font-display text-2xl font-semibold text-ink-900">Shipping details</legend>
+        <div className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <fieldset className="space-y-5 rounded-2xl border border-ink-100 bg-white p-5 sm:p-7">
+              <legend className="font-sans text-lg font-semibold text-ink-900">Shipping details</legend>
               <div className="grid gap-5 sm:grid-cols-2">
                 <TextField id="ship-name" label="Full name" value={shipping.name} onChange={updateField('name')} autoComplete="name" required />
                 <TextField id="ship-email" label="Email" type="email" value={shipping.email} onChange={updateField('email')} autoComplete="email" required />
@@ -227,8 +225,8 @@ export function CheckoutPage() {
               <TextField id="ship-notes" label="Order notes" value={shipping.notes} onChange={updateField('notes')} rows={3} placeholder="Optional delivery instructions" />
             </fieldset>
 
-            <fieldset className="space-y-5 rounded-[2rem] border border-gold-100 bg-white p-7 shadow-sm sm:p-8">
-              <legend className="font-display text-2xl font-semibold text-ink-900">Payment method</legend>
+            <fieldset className="space-y-5 rounded-2xl border border-ink-100 bg-white p-5 sm:p-7">
+              <legend className="font-sans text-lg font-semibold text-ink-900">Payment method</legend>
               {ONLINE_PAYMENTS ? (
                 <div className="grid gap-4 sm:grid-cols-2">
                   {([
@@ -238,7 +236,7 @@ export function CheckoutPage() {
                     <label
                       key={id}
                       className={`flex cursor-pointer items-start gap-4 rounded-2xl border-2 p-5 transition ${
-                        payMode === id ? 'border-gold-500 bg-gold-50' : 'border-ink-100 bg-white hover:border-gold-300'
+                        payMode === id ? 'border-ink-900 bg-ink-50/60' : 'border-ink-100 bg-white hover:border-ink-300'
                       }`}
                     >
                       <input
@@ -308,7 +306,7 @@ export function CheckoutPage() {
               <button
                 type="submit"
                 disabled={items.length === 0 || submitting}
-                className={`inline-flex w-full items-center justify-center gap-3 rounded-full ${useOnline ? 'bg-ink-900' : 'bg-[#25D366]'} px-8 py-4 text-base font-semibold text-white shadow-lg transition hover:brightness-95 disabled:opacity-60`}
+                className={`inline-flex w-full items-center justify-center gap-3 rounded-lg ${useOnline ? 'bg-ink-900' : 'bg-[#25D366]'} px-8 py-4 text-base font-semibold text-white shadow-lg transition hover:brightness-95 disabled:opacity-60`}
               >
                 {submitting ? <Loader2 className="h-6 w-6 animate-spin" /> : useOnline ? <CreditCard className="h-6 w-6" /> : <WhatsAppIcon className="h-6 w-6" />}
                 {submitting ? 'Saving your order...' : useOnline ? `Pay now - ${formatPrice(subtotalCents)}` : `Place order and send on WhatsApp - ${formatPrice(subtotalCents)}`}
@@ -321,16 +319,19 @@ export function CheckoutPage() {
             </div>
           </form>
 
-          <aside className="h-fit space-y-6 rounded-[2rem] border border-gold-200 bg-white p-7 shadow-gold lg:sticky lg:top-32">
-            <h2 className="font-display text-2xl font-semibold text-ink-900">Order summary</h2>
+          <aside className="h-fit space-y-5 rounded-2xl border border-ink-100 bg-ink-50/50 p-5 sm:p-7 lg:sticky lg:top-28">
+            <h2 className="font-sans text-lg font-semibold text-ink-900">Order summary</h2>
             <ul className="divide-y divide-ink-100">
               {items.map((item) => (
                 <li key={item.product.id} className="flex gap-4 py-4">
-                  <img src={item.product.image_url} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+                  <img src={item.product.image_url} alt="" className="h-16 w-16 shrink-0 rounded-lg bg-white object-contain p-1" />
                   <div className="flex flex-1 flex-col gap-2">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="text-sm font-semibold text-ink-900">{item.product.name}</p>
-                      <p className="text-sm font-semibold text-ink-900">{formatPrice(item.lineTotalCents)}</p>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-ink-900">{item.product.name}</p>
+                        {variantLabel(item.product) && <p className="text-xs text-ink-500">{variantLabel(item.product)}</p>}
+                      </div>
+                      <p className="text-sm font-semibold tabular-nums text-ink-900">{formatPrice(item.lineTotalCents)}</p>
                     </div>
                     <div className="flex items-center justify-between">
                       <QuantityStepper
@@ -356,7 +357,7 @@ export function CheckoutPage() {
                 <span>Items</span>
                 <span>{itemCount}</span>
               </div>
-              <div className="flex justify-between font-display text-2xl font-semibold text-ink-900">
+              <div className="flex justify-between text-xl font-bold text-ink-900">
                 <span>Total</span>
                 <span>{formatPrice(subtotalCents)}</span>
               </div>
