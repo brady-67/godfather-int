@@ -44,8 +44,16 @@ export function generationOf(product: Pick<Product, 'model'>): string {
 
 const uniq = <T,>(values: (T | null | undefined)[]): T[] => [...new Set(values.filter((v): v is T => v != null && v !== ('' as unknown as T)))];
 
+export function modelSlug(model: string): string {
+  return model
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export interface ModelGroup {
   key: string;
+  slug: string;
   model: string;
   subcategory: string;
   trim: string | null;
@@ -80,6 +88,7 @@ export function groupModels(products: Product[]): { groups: ModelGroup[]; loose:
     const cheapest = [...pool].sort((a, b) => a.price_cents - b.price_cents)[0];
     groups.push({
       key,
+      slug: modelSlug(list[0].model as string),
       model: list[0].model as string,
       subcategory: list[0].subcategory ?? '',
       trim: list[0].trim_level ?? null,

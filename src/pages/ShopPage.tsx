@@ -3,15 +3,15 @@ import { AlertTriangle, Search, SlidersHorizontal } from 'lucide-react';
 import { ProductCard } from '@/components/shop/ProductCard';
 import { ElectronicsBanner } from '@/components/shop/ElectronicsBanner';
 import { ModelCard } from '@/components/shop/ModelCard';
-import { ModelDetailModal } from '@/components/shop/ModelDetailModal';
 import { ProductDetailModal } from '@/components/shop/ProductDetailModal';
 import { LiquidWave } from '@/components/ui/LiquidWave';
 import { Reveal } from '@/components/ui/Reveal';
 import { useProducts } from '@/hooks/useProducts';
 import { countByCategory, type CategoryFilter } from '@/lib/catalog';
-import { PRODUCT_CATEGORIES, type Product } from '@/lib/types';
+import { ELECTRONICS_SUBCATEGORIES, PRODUCT_CATEGORIES, type Product } from '@/lib/types';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { generationOf, groupModels, trimRank, type ModelGroup } from '@/lib/variants';
+import { useSearchParams } from 'react-router-dom';
+import { generationOf, groupModels, trimRank } from '@/lib/variants';
 
 type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'name';
 
@@ -40,14 +40,14 @@ function sortProducts(products: Product[], sort: SortKey): Product[] {
 export function ShopPage() {
   usePageMeta({ title: 'Shop', description: 'Quality electronics, tea and ceramics, textiles, home and kitchen goods, tools and beauty products, sourced through our global supplier network and shipped worldwide.' });
   const { products, loading, error, reload } = useProducts();
-  const [category, setCategory] = useState<CategoryFilter>('All');
+  const [searchParams] = useSearchParams();
+  const [category, setCategory] = useState<CategoryFilter>(PRODUCT_CATEGORIES.find((c) => c === searchParams.get('cat')) ?? 'All');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortKey>('featured');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [subcategory, setSubcategory] = useState('All');
+  const [subcategory, setSubcategory] = useState<string>(ELECTRONICS_SUBCATEGORIES.find((c) => c === searchParams.get('sub')) ?? 'All');
   const [trim, setTrim] = useState('All');
   const [generation, setGeneration] = useState('All');
-  const [selectedGroup, setSelectedGroup] = useState<ModelGroup | null>(null);
 
   const isIphone = category === 'Electronics' && subcategory === 'iPhone';
   const iphoneProducts = useMemo(() => products.filter((p) => p.subcategory === 'iPhone' && p.model), [products]);
@@ -87,8 +87,6 @@ export function ShopPage() {
     });
     return result;
   }, [visibleProducts, sort]);
-
-  const allGroups = useMemo(() => groupModels(products).groups, [products]);
 
   // Banner photos come from your own product photos: the first in-stock phone/tablet/etc. of each type.
   const tileImages = useMemo(() => {
@@ -306,7 +304,7 @@ export function ShopPage() {
             <div className={`grid gap-6 sm:grid-cols-2 ${category === 'Electronics' ? 'lg:grid-cols-4' : 'lg:grid-cols-3 sm:gap-8'}`}>
               {groups.map((group, index) => (
                 <Reveal key={group.key} delay={Math.min(index, 5) * 60} className="h-full">
-                  <ModelCard group={group} onOpen={setSelectedGroup} />
+                  <ModelCard group={group} />
                 </Reveal>
               ))}
               {loose.map((product, index) => (
@@ -320,7 +318,6 @@ export function ShopPage() {
       </section>
 
       <ProductDetailModal product={selectedProduct} onClose={() => setSelectedProduct(null)} />
-      <ModelDetailModal group={selectedGroup} groups={allGroups} onSwitch={setSelectedGroup} onClose={() => setSelectedGroup(null)} />
     </div>
   );
 }

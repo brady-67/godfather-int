@@ -1,27 +1,24 @@
 import { Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { formatKes, formatPrice } from '@/lib/format';
 import { colorHex, type ModelGroup } from '@/lib/variants';
 
-interface ModelCardProps {
-  group: ModelGroup;
-  onOpen: (group: ModelGroup) => void;
-}
-
-export function ModelCard({ group, onOpen }: ModelCardProps) {
+export function ModelCard({ group }: { group: ModelGroup }) {
   const shownColors = group.colors.slice(0, 5);
   const extra = group.colors.length - shownColors.length;
   const saving = group.compareAtCents ? group.compareAtCents - group.fromCents : 0;
+  const to = `/shop/m/${group.slug}`;
 
   return (
     <article className="flex h-full flex-col rounded-2xl bg-white p-4 shadow-sm transition hover:shadow-md">
-      <button type="button" onClick={() => onOpen(group)} aria-label={`Choose options for ${group.model}`} className="block w-full text-left">
+      <Link to={to} aria-label={`View ${group.model}`} className="block w-full">
         <img
           src={group.image_url}
           alt={group.model}
           loading="lazy"
           className={`mx-auto aspect-square w-full max-w-[220px] object-contain ${group.anyInStock ? '' : 'opacity-50'}`}
         />
-      </button>
+      </Link>
 
       {shownColors.length > 0 && (
         <div className="mt-2 flex items-center justify-center gap-1.5" aria-label="Available colors">
@@ -58,14 +55,13 @@ export function ModelCard({ group, onOpen }: ModelCardProps) {
               )}
             </>
           )}
-          <button
-            type="button"
-            onClick={() => onOpen(group)}
+          <Link
+            to={to}
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-ink-900 bg-white px-4 py-2.5 text-sm font-semibold text-ink-900 transition hover:bg-ink-900 hover:text-white"
           >
             <Plus className="h-4 w-4" />
             Choose options
-          </button>
+          </Link>
         </div>
       </div>
     </article>
