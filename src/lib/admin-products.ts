@@ -26,6 +26,7 @@ export interface ProductInput {
   storage?: string | null;
   color?: string | null;
   condition?: string | null;
+  compare_at_cents?: number | null;
 }
 
 interface DbError {

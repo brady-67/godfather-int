@@ -29,10 +29,11 @@ const ICONS: Record<string, LucideIcon> = {
 
 interface ElectronicsBannerProps {
   active: string;
+  images?: Record<string, string>;
   onSelect: (value: string) => void;
 }
 
-export function ElectronicsBanner({ active, onSelect }: ElectronicsBannerProps) {
+export function ElectronicsBanner({ active, images = {}, onSelect }: ElectronicsBannerProps) {
   const scroller = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ left: false, right: true });
 
@@ -55,7 +56,7 @@ export function ElectronicsBanner({ active, onSelect }: ElectronicsBannerProps) 
     }`;
 
   return (
-    <div className="rounded-3xl bg-ink-50 p-5 sm:p-6">
+    <div className="py-2">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-xl font-semibold text-ink-900 sm:text-2xl">Shop our most wanted</h2>
         <div className="flex gap-2">
@@ -82,14 +83,18 @@ export function ElectronicsBanner({ active, onSelect }: ElectronicsBannerProps) 
               type="button"
               onClick={() => onSelect(name)}
               aria-pressed={selected}
-              className="group flex w-28 shrink-0 flex-col items-center gap-3 text-center sm:w-32"
+              className="group flex w-28 shrink-0 flex-col items-center gap-2 text-center sm:w-32"
             >
               <span
-                className={`flex h-24 w-24 items-center justify-center rounded-full border-2 bg-white transition sm:h-28 sm:w-28 ${
-                  selected ? 'border-gold-500 shadow-gold' : 'border-transparent group-hover:border-gold-300'
+                className={`flex h-24 w-28 items-center justify-center rounded-2xl transition sm:h-28 sm:w-32 ${
+                  selected ? 'bg-white ring-2 ring-gold-500 shadow-soft' : 'group-hover:bg-white'
                 }`}
               >
-                <Icon className={`h-10 w-10 ${selected ? 'text-gold-700' : 'text-ink-700'}`} />
+                {images[name] ? (
+                  <img src={images[name]} alt="" loading="lazy" className="h-20 w-auto max-w-[90%] object-contain sm:h-24" />
+                ) : (
+                  <Icon className={`h-10 w-10 ${selected ? 'text-gold-700' : 'text-ink-400'}`} />
+                )}
               </span>
               <span className={`text-sm leading-tight ${selected ? 'font-semibold text-ink-900' : 'font-medium text-ink-700'}`}>
                 {name === 'All' ? 'All electronics' : name}

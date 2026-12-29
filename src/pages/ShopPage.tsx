@@ -90,6 +90,15 @@ export function ShopPage() {
 
   const allGroups = useMemo(() => groupModels(products).groups, [products]);
 
+  // Banner photos come from your own product photos: the first in-stock phone/tablet/etc. of each type.
+  const tileImages = useMemo(() => {
+    const images: Record<string, string> = {};
+    for (const product of [...products].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0))) {
+      if (product.subcategory && product.image_url && !images[product.subcategory]) images[product.subcategory] = product.image_url;
+    }
+    return images;
+  }, [products]);
+
   const chooseCategory = (value: CategoryFilter) => {
     setCategory(value);
     setSubcategory('All');
@@ -208,7 +217,7 @@ export function ShopPage() {
 
         {category === 'Electronics' && (
           <div className="mt-8 space-y-5">
-            <ElectronicsBanner active={subcategory} onSelect={chooseSubcategory} />
+            <ElectronicsBanner active={subcategory} images={tileImages} onSelect={chooseSubcategory} />
 
             {isIphone && iphoneProducts.length > 0 && (
               <div className="space-y-3 rounded-3xl border border-ink-100 p-5">
@@ -289,8 +298,12 @@ export function ShopPage() {
             </div>
           )}
 
+          {!error && !loading && visibleProducts.length > 0 && category === 'Electronics' && subcategory !== 'All' && (
+            <h2 className="mb-5 text-2xl font-semibold text-ink-900">{subcategory} deals</h2>
+          )}
+
           {!error && !loading && visibleProducts.length > 0 && (
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={`grid gap-6 sm:grid-cols-2 ${category === 'Electronics' ? 'lg:grid-cols-4' : 'lg:grid-cols-3 sm:gap-8'}`}>
               {groups.map((group, index) => (
                 <Reveal key={group.key} delay={Math.min(index, 5) * 60} className="h-full">
                   <ModelCard group={group} onOpen={setSelectedGroup} />

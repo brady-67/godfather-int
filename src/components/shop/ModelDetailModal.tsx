@@ -104,6 +104,12 @@ function ModelDetailContent({ group, groups, onSwitch, onClose }: Omit<ModelDeta
               <span className="font-display text-4xl font-semibold">{formatPrice(selected.price_cents, 'USD', false)}</span>
               <span className="text-lg font-semibold text-ink-600">/ {formatKes(selected.price_cents)}</span>
             </p>
+            {selected.compare_at_cents && selected.compare_at_cents > selected.price_cents && (
+              <p className="mt-1 text-sm font-semibold text-emerald-700">
+                Save {formatPrice(selected.compare_at_cents - selected.price_cents, 'USD', false)}
+                <span className="ml-2 font-normal text-ink-500">Last lowest price: {formatPrice(selected.compare_at_cents, 'USD', false)}</span>
+              </p>
+            )}
           </div>
 
           {siblings.length > 1 && (

@@ -25,6 +25,7 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
   const [price, setPrice] = useState(product ? (product.price_cents / 100).toFixed(2) : '');
   const [stock, setStock] = useState(product ? String(product.stock) : '0');
   const [badge, setBadge] = useState(product?.badge ?? '');
+  const [compareAt, setCompareAt] = useState(product?.compare_at_cents ? (product.compare_at_cents / 100).toFixed(2) : '');
   const [imageUrl, setImageUrl] = useState(product?.image_url ?? '');
   const [subcategory, setSubcategory] = useState(product?.subcategory ?? '');
   const [model, setModel] = useState(product?.model ?? '');
@@ -75,6 +76,10 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
     if (!Number.isFinite(priceNumber) || priceNumber < 0) return setError('Please enter a valid price.');
     if (!Number.isInteger(stockNumber) || stockNumber < 0) return setError('Stock must be a whole number, 0 or more.');
     if (!imageUrl.trim()) return setError('Please upload an image or paste an image link.');
+    const compareNumber = compareAt.trim() ? Number.parseFloat(compareAt) : null;
+    if (compareNumber !== null && (!Number.isFinite(compareNumber) || compareNumber <= priceNumber)) {
+      return setError('The previous price must be higher than the price.');
+    }
 
     const input: ProductInput = {
       name: name.trim(),
@@ -85,6 +90,11 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
       stock: stockNumber,
       image_url: imageUrl.trim(),
       badge: badge.trim() || null,
+      ...(compareNumber !== null
+        ? { compare_at_cents: Math.round(compareNumber * 100) }
+        : product?.compare_at_cents != null
+          ? { compare_at_cents: null }
+          : {}),
       ...(category === 'Electronics'
         ? {
             subcategory: subcategory || null,
@@ -246,6 +256,7 @@ export function ProductFormDialog({ product, onClose, onSaved }: ProductFormDial
               <TextField id="product-stock" label="Stock" type="number" value={stock} onChange={setStock} required />
               <TextField id="product-badge" label="Badge" value={badge} onChange={setBadge} maxLength={24} hint="Optional, e.g. New" />
             </div>
+            <TextField id="product-compare" label="Previous price (USD)" type="number" value={compareAt} onChange={setCompareAt} hint="Optional. Shows a green 'Save $X' on the shop." />
             <TextField id="product-description" label="Description" value={description} onChange={setDescription} rows={5} />
           </div>
         </div>

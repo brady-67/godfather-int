@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import { formatKes, formatPrice } from '@/lib/format';
 import { colorHex, type ModelGroup } from '@/lib/variants';
 
@@ -7,50 +8,63 @@ interface ModelCardProps {
 }
 
 export function ModelCard({ group, onOpen }: ModelCardProps) {
-  const shownColors = group.colors.slice(0, 6);
+  const shownColors = group.colors.slice(0, 5);
   const extra = group.colors.length - shownColors.length;
+  const saving = group.compareAtCents ? group.compareAtCents - group.fromCents : 0;
+
   return (
-    <article className="liquid-card group flex h-full flex-col rounded-3xl border border-ink-100 bg-white p-4 shadow-sm">
-      <button
-        type="button"
-        onClick={() => onOpen(group)}
-        aria-label={`Choose options for ${group.model}`}
-        className="relative z-10 block w-full shrink-0 overflow-hidden rounded-2xl bg-ink-50 text-left"
-      >
+    <article className="flex h-full flex-col rounded-2xl bg-white p-4 shadow-sm transition hover:shadow-md">
+      <button type="button" onClick={() => onOpen(group)} aria-label={`Choose options for ${group.model}`} className="block w-full text-left">
         <img
           src={group.image_url}
           alt={group.model}
           loading="lazy"
-          className={`aspect-[4/3] w-full object-contain p-2 transition duration-700 ease-out group-hover:scale-105 ${group.anyInStock ? '' : 'opacity-60'}`}
+          className={`mx-auto aspect-square w-full max-w-[220px] object-contain ${group.anyInStock ? '' : 'opacity-50'}`}
         />
       </button>
 
-      <div className="relative z-10 mt-5 flex flex-1 flex-col">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-700">{group.subcategory || 'Electronics'}</p>
-        <h3 className="mt-2 text-2xl font-semibold leading-tight text-ink-900">{group.model}</h3>
-        {group.storages.length > 0 && <p className="mt-2 text-sm text-ink-500">{group.storages.join(' · ')}</p>}
+      {shownColors.length > 0 && (
+        <div className="mt-2 flex items-center justify-center gap-1.5" aria-label="Available colors">
+          {shownColors.map((name) => (
+            <span key={name} title={name} className="h-3.5 w-3.5 rounded-full border border-ink-200" style={{ backgroundColor: colorHex(name) }} />
+          ))}
+          {extra > 0 && <span className="text-xs text-ink-500">+{extra}</span>}
+        </div>
+      )}
 
-        {shownColors.length > 0 && (
-          <div className="mt-3 flex items-center gap-1.5" aria-label="Available colors">
-            {shownColors.map((name) => (
-              <span key={name} title={name} className="h-4 w-4 rounded-full border border-ink-200" style={{ backgroundColor: colorHex(name) }} />
-            ))}
-            {extra > 0 && <span className="text-xs text-ink-500">+{extra}</span>}
-          </div>
+      <div className="mt-3 flex flex-1 flex-col">
+        {saving > 0 && (
+          <span className="mb-2 inline-flex w-fit items-center rounded-md bg-emerald-200 px-2 py-0.5 text-xs font-semibold text-emerald-900">Price drop</span>
         )}
+        <h3 className="text-lg font-semibold leading-snug text-ink-900">{group.model}</h3>
+        {group.subtitle && <p className="mt-1 text-sm text-ink-500">{group.subtitle}</p>}
+        {group.storages.length > 1 && <p className="mt-0.5 text-sm text-ink-500">{group.storages.length} storage options</p>}
 
-        <div className="mt-auto pt-5">
-          <p className="text-xs text-ink-500">{group.anyInStock ? 'From' : 'Currently out of stock'}</p>
-          <p className="flex flex-wrap items-baseline gap-x-2 text-ink-900">
-            <span className="font-display text-3xl font-semibold">{formatPrice(group.fromCents, 'USD', false)}</span>
-            <span className="text-sm font-semibold text-ink-600">/ {formatKes(group.fromCents)}</span>
-          </p>
+        <div className="mt-auto pt-4">
+          {!group.anyInStock ? (
+            <p className="text-sm font-semibold text-ink-500">Currently out of stock</p>
+          ) : (
+            <>
+              <p className="text-xs text-ink-500">From</p>
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span className="font-display text-3xl font-semibold text-emerald-700">{formatPrice(group.fromCents, 'USD', false)}</span>
+                <span className="text-sm font-semibold text-ink-600">/ {formatKes(group.fromCents)}</span>
+              </p>
+              {saving > 0 && group.compareAtCents && (
+                <>
+                  <p className="mt-1 text-sm font-semibold text-emerald-700">Save {formatPrice(saving, 'USD', false)}</p>
+                  <p className="text-xs text-ink-500">Last lowest price: {formatPrice(group.compareAtCents, 'USD', false)}</p>
+                </>
+              )}
+            </>
+          )}
           <button
             type="button"
             onClick={() => onOpen(group)}
-            className="liquid-fill mt-3 flex w-full items-center justify-center rounded-full bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-ink-900 bg-white px-4 py-2.5 text-sm font-semibold text-ink-900 transition hover:bg-ink-900 hover:text-white"
           >
-            <span className="relative z-10">Choose options</span>
+            <Plus className="h-4 w-4" />
+            Choose options
           </button>
         </div>
       </div>

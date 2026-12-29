@@ -52,6 +52,8 @@ export interface ModelGroup {
   image_url: string;
   products: Product[];
   fromCents: number;
+  compareAtCents: number | null;
+  subtitle: string;
   storages: string[];
   colors: string[];
   anyInStock: boolean;
@@ -84,6 +86,8 @@ export function groupModels(products: Product[]): { groups: ModelGroup[]; loose:
       image_url: cheapest.image_url,
       products: list,
       fromCents: cheapest.price_cents,
+      compareAtCents: cheapest.compare_at_cents && cheapest.compare_at_cents > cheapest.price_cents ? cheapest.compare_at_cents : null,
+      subtitle: [cheapest.condition, cheapest.color, cheapest.storage].filter(Boolean).join(' · '),
       storages: uniq(list.map((p) => p.storage)).sort((a, b) => storageGb(a) - storageGb(b)),
       colors: uniq(list.map((p) => p.color)),
       anyInStock: inStock.length > 0,

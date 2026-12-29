@@ -25,6 +25,7 @@ export interface Product {
   storage?: string | null;
   color?: string | null;
   condition?: string | null;
+  compare_at_cents?: number | null;
 }
 
 export const ELECTRONICS_SUBCATEGORIES = [
